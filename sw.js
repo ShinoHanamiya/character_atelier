@@ -2,7 +2,7 @@
    ・アプリ本体（HTML・アイコン・manifest）だけを端末に保存します。
    ・キャラクター設定や画像は IndexedDB に保存され、ここでは一切扱いません。
    ・公開先を更新したら VERSION を上げてください（次回起動時に新しい版へ切り替わります）。 */
-const VERSION = '1.5.0';
+const VERSION = '1.5.2';
 const CACHE = 'character-atelier-' + VERSION;
 const SHELL = [
   './',
