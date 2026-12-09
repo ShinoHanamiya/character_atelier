@@ -1,0 +1,687 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Character Atelier</title>
+<meta name="description" content="キャラクター設定工房（オフライン対応）">
+<meta name="theme-color" content="#fffafd">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Atelier">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png"><style>
+/* =========================================================
+   Character Atelier — UI スタイル（v1.4.1 デザイン整理版）
+   ※ 見た目のみ。JS・保存形式は v1.4 と同一です。
+   ========================================================= */
+
+/* ---------- 1. テーマ変数（課Mtgボードと同じ配色） ---------- */
+:root{
+  --bg:#faf6f8; --paper:#fff; --ink:#493b49; --muted:#897987;
+  --line:#eadfe6; --accent:#a75079; --soft:#f7e8ef; --danger:#b03a55;
+  --radius:14px; --radius-sm:10px;
+  --shadow:0 1px 2px rgb(60 30 50 / .04), 0 6px 20px rgb(60 30 50 / .05);
+  --font:system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Meiryo",sans-serif;
+  --mono:ui-monospace,"SFMono-Regular","Cascadia Code",Consolas,monospace;
+}
+:root[data-theme="light"]{--bg:#f5f6fa;--paper:#ffffff;--ink:#2b2f3a;--muted:#6b7280;--line:#d9dce5;--accent:#4f6bed;--soft:#e8ecfd;color-scheme:light}
+:root[data-theme="dark"]{--bg:#15171c;--paper:#1f2229;--ink:#e6e8ee;--muted:#9aa1af;--line:#3a3f4b;--accent:#8b9dff;--soft:#2b3358;--danger:#ff9fb2;--shadow:0 1px 2px rgb(0 0 0 / .3);color-scheme:dark}
+:root[data-theme="sakura"]{--bg:#fff4f7;--paper:#ffffff;--ink:#4a3640;--muted:#9a7b88;--line:#f2cfdb;--accent:#e5689a;--soft:#ffe0ec;color-scheme:light}
+:root[data-theme="mint"]{--bg:#f1faf5;--paper:#ffffff;--ink:#2f4038;--muted:#6f8a7d;--line:#c7e5d5;--accent:#2ea477;--soft:#d9f2e6;color-scheme:light}
+:root[data-theme="lavender"]{--bg:#f7f4fd;--paper:#ffffff;--ink:#3d3550;--muted:#84799c;--line:#dcd2f2;--accent:#8a62d1;--soft:#ebe2fb;color-scheme:light}
+:root[data-theme="peach"]{--bg:#fff6f0;--paper:#ffffff;--ink:#4a3a30;--muted:#9b8172;--line:#f3d4bf;--accent:#e9854b;--soft:#ffe6d6;color-scheme:light}
+:root[data-theme="mocha"]{--bg:#f4efea;--paper:#fffdfb;--ink:#3b2f27;--muted:#6f5f53;--line:#d8cbbd;--accent:#7b5a44;--soft:#ece1d6;color-scheme:light}
+:root[data-theme="greige"]{--bg:#f2f1ee;--paper:#ffffff;--ink:#33322f;--muted:#67645d;--line:#d3d0c9;--accent:#66625a;--soft:#e6e3dc;color-scheme:light}
+:root[data-theme="sage"]{--bg:#eff2ee;--paper:#ffffff;--ink:#2e3a30;--muted:#56645a;--line:#c8d2c6;--accent:#52705a;--soft:#dde7de;color-scheme:light}
+:root[data-theme="dusty-blue"]{--bg:#eef1f5;--paper:#ffffff;--ink:#28323f;--muted:#5a6676;--line:#c6cfdb;--accent:#4a6180;--soft:#dce4ee;color-scheme:light}
+:root[data-theme="wine"]{--bg:#f5eff0;--paper:#ffffff;--ink:#3a2a2e;--muted:#735f65;--line:#dccbcf;--accent:#7f4b57;--soft:#efe1e4;color-scheme:light}
+:root[data-theme="slate"]{--bg:#edf0f3;--paper:#ffffff;--ink:#27313b;--muted:#66737f;--line:#c8d0d8;--accent:#4b6479;--soft:#dce4eb;color-scheme:light}
+
+/* ---------- 2. ベース ---------- */
+*{box-sizing:border-box}
+html{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.75 var(--font);-webkit-font-smoothing:antialiased;letter-spacing:.01em}
+button,input,textarea,select{font:inherit;color:inherit}
+h1{font-size:20px;margin:0;letter-spacing:.02em}
+h1 small{font-size:12px;font-weight:600;margin-left:4px}
+h2{font-size:21px;margin:0 0 6px;line-height:1.4}
+h3{font-size:15px;margin:0 0 8px;line-height:1.5}
+small,.muted{color:var(--muted)}
+::selection{background:var(--soft)}
+
+/* ---------- 3. ボタン ---------- */
+button{
+  cursor:pointer;border:1px solid var(--line);border-radius:var(--radius-sm);
+  background:var(--paper);color:var(--ink);padding:7px 14px;font-size:14px;line-height:1.5;
+  transition:background .15s,border-color .15s,color .15s,box-shadow .15s,transform .05s;
+}
+button:hover{background:var(--soft);border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+button.primary:hover{filter:brightness(.92)}
+button.danger{color:var(--danger)}
+button.danger:hover{background:color-mix(in srgb,var(--danger) 10%,var(--paper));border-color:color-mix(in srgb,var(--danger) 40%,var(--line))}
+.active-toggle{background:var(--soft);border-color:var(--accent)}
+
+/* ---------- 4. 入力欄 ---------- */
+input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]),textarea,select{
+  width:100%;border:1px solid var(--line);background:var(--paper);color:var(--ink);
+  border-radius:var(--radius-sm);padding:9px 12px;line-height:1.6;
+  transition:border-color .15s,box-shadow .15s;
+}
+input:hover,textarea:hover,select:hover{border-color:color-mix(in srgb,var(--accent) 30%,var(--line))}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--muted) 75%,transparent)}
+textarea{resize:vertical;min-height:88px;field-sizing:content;max-height:520px}  /* 対応ブラウザでは内容に合わせて自動で伸びます */
+select{cursor:pointer}
+input[type=file]{padding:8px;font-size:13px;cursor:pointer}
+input[type=checkbox],input[type=radio]{width:auto;accent-color:var(--accent);inline-size:16px;block-size:16px;cursor:pointer}
+input[type=range]{accent-color:var(--accent);cursor:pointer}
+input[type=color]{width:56px;height:36px;padding:2px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--paper);cursor:pointer}
+progress{width:100%;height:8px;border:0;border-radius:99px;overflow:hidden;background:var(--soft);accent-color:var(--accent);appearance:none}
+progress::-webkit-progress-bar{background:var(--soft);border-radius:99px}
+progress::-webkit-progress-value{background:var(--accent);border-radius:99px}
+progress::-moz-progress-bar{background:var(--accent);border-radius:99px}
+
+/* ---------- 5. ヘッダー・フッター ---------- */
+header{
+  padding:14px 22px;background:var(--paper);border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap;
+}
+header{border-bottom:3px solid transparent;border-image:linear-gradient(90deg,var(--accent),var(--soft) 60%,transparent) 1}
+header > div:first-child small{font-size:12px}
+header .toolbar{gap:6px}
+header .toolbar button{padding:5px 11px;font-size:13px}
+.theme-control{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.theme-control select{width:auto;padding:5px 8px;font-size:13px}
+.status{font-size:12px;color:var(--muted);padding:0 6px;min-width:9em;text-align:right}
+footer{font-size:12px;color:var(--muted);padding:8px 24px 28px;text-align:center}
+
+/* ---------- 6. レイアウト（3カラム） ---------- */
+.layout{display:grid;grid-template-columns:240px 200px minmax(0,1fr);gap:16px;padding:16px 20px;align-items:start}
+.layout.hide-characters{grid-template-columns:200px minmax(0,1fr)}
+.layout.hide-categories{grid-template-columns:240px minmax(0,1fr)}
+.layout.hide-characters.hide-categories{grid-template-columns:minmax(0,1fr)}
+.hide-characters #characterPane,.hide-categories #categoryPane{display:none}
+aside,main{min-width:0}
+main > .panel{max-width:1180px;padding:26px 30px}
+#characterPane,#categoryPane{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;scrollbar-width:thin}
+#characterPane .panel,#categoryPane .panel{padding:14px;margin-bottom:12px}
+
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
+.stack{display:grid;gap:8px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pane-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.pane-heading h3{margin:0;font-size:14px}
+.pane-heading button{padding:1px 10px;font-size:16px;line-height:1.4;color:var(--muted)}
+
+/* ---------- 7. キャラクター欄・フォルダ ---------- */
+#folderTools{display:grid;gap:6px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed var(--line)}
+#folderTools small{font-size:11px}
+#folderTools select{font-size:12px;padding:5px 8px}
+#folderTools button{font-size:13px;padding:5px 10px}
+.folder-group{border:1px solid var(--line);border-radius:var(--radius-sm);padding:6px;margin:6px 0;background:color-mix(in srgb,var(--bg) 50%,var(--paper))}
+.folder-group.dragover{outline:2px dashed var(--accent);outline-offset:1px;background:var(--soft)}
+.folder-head{display:flex;align-items:center;gap:3px}
+.folder-head button{padding:3px 7px;font-size:11px;border-color:transparent;background:transparent;color:var(--muted)}
+.folder-head button:hover{background:var(--soft);color:var(--ink)}
+.folder-head .folder-title{flex:1;text-align:left;overflow-wrap:anywhere;font-size:12px;font-weight:700;color:var(--ink)}
+.folder-children{display:grid;gap:3px;margin-top:4px}
+.folder-children > small{padding:2px 8px;font-size:12px}
+.char{width:100%;display:flex;align-items:center;gap:9px;text-align:left;overflow-wrap:anywhere;border-color:transparent;background:transparent}
+#characters .char{padding:6px 8px;font-size:13px}
+.char:hover{background:var(--soft);border-color:transparent}
+.char.active{background:var(--soft);color:var(--ink);font-weight:700;box-shadow:inset 4px 0 0 var(--accent)}
+.avatar{width:34px;height:34px;object-fit:cover;border-radius:9px;flex:none;background:var(--soft)}
+
+/* ---------- 8. カテゴリ（タブ）欄 ---------- */
+.tabs{display:flex;flex-direction:column;align-items:stretch;gap:2px;margin:0}
+.tabs .tab{text-align:left;width:100%;padding:6px 10px;font-size:13px;border-color:transparent;background:transparent}
+.tabs .tab:hover{background:var(--soft)}
+.tabs .tab.active{background:var(--soft);color:var(--ink);font-weight:700;box-shadow:inset 4px 0 0 var(--accent)}
+.category-label{font-size:11px;font-weight:700;color:var(--muted);margin:14px 4px 4px;letter-spacing:.06em}
+.category-label:first-child{margin-top:2px}
+#quick h3{font-size:13px;margin-bottom:2px}
+#quick button{text-align:left;font-size:12px;padding:5px 10px}
+
+/* ---------- 9. メイン：見出し・本文 ---------- */
+#heading{margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.heading-row{display:flex;align-items:center;gap:14px}
+.heading-row .avatar{width:56px;height:56px;border-radius:14px}
+.heading-row h2{margin:0}
+#content{min-width:0}
+#content > .toolbar:first-child{justify-content:flex-end;margin-bottom:4px}
+#content > .toolbar:first-child button{font-size:12px;padding:4px 11px;border-radius:99px}
+#content > h3,#content details h3{margin:22px 0 6px;font-size:16px}
+#content > h3:first-child,#content > .toolbar:first-child + h3{margin-top:4px}
+#content > small{display:block;margin:0 0 14px;font-size:13px;line-height:1.7}
+#content > button{margin:6px 8px 6px 0}
+#content > input,#content > select{margin:6px 0 10px}
+#content > p{margin:8px 0}
+
+/* フォーム項目 */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px}
+.field{display:grid;gap:6px;align-content:start}
+.field label{font-weight:600;font-size:13px;color:var(--ink);letter-spacing:.02em}
+.field small{font-size:12px}
+.field output{font-size:13px;color:var(--muted)}
+.wide{grid-column:1/-1}
+
+/* 一覧の各項目（カード） */
+.entry{
+  border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin:14px 0;
+  background:color-mix(in srgb,var(--bg) 35%,var(--paper));
+}
+.entry button{margin:4px 6px 4px 0}
+.entry .toolbar{justify-content:space-between;margin-bottom:10px}
+.entry .toolbar strong{font-size:13px;color:var(--accent);letter-spacing:.04em}
+.entry .toolbar button{margin:0;padding:3px 11px;font-size:12px}
+/* 並べ替え行（⠿ ↑ ↓） */
+.entry > .toolbar:has(> .grip){justify-content:flex-start;gap:4px;margin:-4px 0 8px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+.entry > .toolbar:has(> .grip) button{padding:0 9px;font-size:12px;color:var(--muted)}
+.grip{cursor:grab;color:var(--muted);font-size:12px;margin-right:auto;user-select:none}
+.grip:active{cursor:grabbing}
+.entry > .field{margin-bottom:12px}
+
+/* 性格スライダー */
+.range{display:flex;align-items:center;gap:12px;margin-top:8px}
+.range input{flex:1}
+.range output{min-width:42px;text-align:right;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.range button{margin:0}
+
+/* 概要（ダッシュボード） */
+.progress-row{display:grid;grid-template-columns:minmax(110px,1fr) 2fr 48px;align-items:center;gap:14px;margin:6px 0}
+.progress-row button{text-align:left;font-size:13px;padding:5px 10px}
+.progress-row small{text-align:right;font-variant-numeric:tabular-nums}
+.entry h2{font-size:26px;color:var(--accent);margin:2px 0 0}
+
+/* 画像まわり */
+.image-editor{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;margin-bottom:22px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.image-editor .stack{flex:1;min-width:180px}
+.image-editor h3{margin-top:0}
+.entry h3{margin:0 0 4px}
+.portrait{width:min(100%,240px);height:220px;object-fit:contain;background:var(--soft);border-radius:var(--radius);border:1px solid var(--line);cursor:zoom-in}
+.image-placeholder{display:grid;place-items:center;color:var(--muted);cursor:default;font-size:13px}
+.drop{padding:26px;border:2px dashed var(--line);text-align:center;border-radius:var(--radius);margin:10px 0;color:var(--muted);transition:background .15s,border-color .15s}
+.drop:hover{border-color:var(--accent);background:var(--soft)}
+
+/* 人間関係 */
+.relation-graph{padding:18px;background:var(--soft);border-radius:var(--radius);text-align:center;margin-bottom:14px}
+.relation-graph > strong{display:inline-block;padding:4px 16px;border-radius:99px;background:var(--accent);color:var(--paper)}
+.relation-graph .entry{background:var(--paper)}
+
+/* プロンプト出力 */
+.check{display:inline-flex;align-items:center;gap:6px;margin:3px 6px 3px 0;padding:3px 10px;border:1px solid var(--line);border-radius:99px;font-size:13px;cursor:pointer;background:var(--paper)}
+.check:has(input:checked){background:var(--soft);border-color:var(--accent);color:var(--accent)}
+.check input{width:auto!important}
+#preview{min-height:390px;max-height:none;field-sizing:fixed;font:13px/1.6 var(--mono);white-space:pre;tab-size:2;margin-top:10px;background:color-mix(in srgb,var(--bg) 50%,var(--paper))}
+details{margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600;color:var(--muted)}
+summary:hover{color:var(--accent)}
+
+/* 未使用だが互換のため残しているクラス */
+.meta{font-size:12px;margin-top:6px;padding:6px;background:var(--bg);border-radius:8px}
+.meta .field{flex:1;min-width:95px}
+.meta input,.meta select{padding:5px}
+
+/* 設定資料集・ダイアログ */
+.bible-image{max-width:100%;max-height:500px;object-fit:contain}
+.bible-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.bible-doc{padding:20px;margin-top:16px;border:1px solid var(--line);border-radius:var(--radius)}
+.bible-doc h2{border-bottom:1px solid var(--line);margin-top:24px;padding-bottom:4px}
+dialog{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);max-width:90vw;padding:16px;box-shadow:0 20px 60px rgb(0 0 0 / .25)}
+dialog::backdrop{background:rgb(20 10 20 / .45)}
+dialog img{display:block;margin-top:10px;border-radius:var(--radius-sm)}
+
+/* ---------- 10. レスポンシブ ---------- */
+@media (max-width:900px){
+  .layout{grid-template-columns:190px 170px minmax(0,1fr);gap:12px;padding:12px}
+  .layout.hide-characters{grid-template-columns:170px minmax(0,1fr)}
+  .layout.hide-categories{grid-template-columns:190px minmax(0,1fr)}
+  .grid{grid-template-columns:1fr}
+  main > .panel{padding:20px}
+}
+@media (max-width:650px){
+  .layout,.layout.hide-characters,.layout.hide-categories,.layout.hide-characters.hide-categories{grid-template-columns:minmax(0,1fr)}
+  #characterPane,#categoryPane{position:static;max-height:45vh}
+  header{padding:12px 14px}
+  .panel,main > .panel{padding:15px}
+  .wide{grid-column:auto}
+  .progress-row{grid-template-columns:1fr 1.4fr 40px;gap:8px}
+}
+
+/* ---------- 11. 印刷 ---------- */
+@media print{
+  body{background:white!important;color:black!important}
+  .layout,.layout.hide-characters,.layout.hide-categories,.layout.hide-characters.hide-categories{display:block;padding:0}
+  header,aside,footer,#heading,#tabs,#content > :not(.bible-doc){display:none!important}
+  header{border-image:none!important}
+  .panel{border:0;padding:0;margin:0;box-shadow:none;max-width:none}
+  .bible-doc{display:block!important;color:black;background:white;padding:0;border:0}
+  .bible-doc h2{break-after:avoid}
+  .bible-doc figure{break-inside:avoid}
+}
+
+/* =========================================================
+   v1.5 Multi Device Edition — iPad・タッチ・オフライン表示
+   ========================================================= */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)}
+header{padding-top:calc(14px + env(safe-area-inset-top))}
+button,select,label,.tab,.char{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#characterPane,#categoryPane{max-height:calc(100dvh - 24px)}
+
+/* オフライン状況バッジ */
+.net-badge{display:inline-flex;align-items:center;gap:5px;border-radius:99px;font-size:12px;padding:4px 11px;font-weight:600;white-space:nowrap}
+.net-badge.ok{background:color-mix(in srgb,#2e8b57 14%,var(--paper));color:#24704a;border-color:color-mix(in srgb,#2e8b57 35%,var(--line))}
+.net-badge.warn{background:color-mix(in srgb,#d08a1e 15%,var(--paper));color:#8a5a00;border-color:color-mix(in srgb,#d08a1e 40%,var(--line))}
+.net-badge.info{background:var(--soft);color:var(--ink)}
+.net-badge.off{background:var(--accent);color:#fff;border-color:var(--accent)}
+:root[data-theme="dark"] .net-badge.ok{color:#8fe0b0}
+:root[data-theme="dark"] .net-badge.warn{color:#ffd08a}
+
+/* オフライン準備状況ダイアログ */
+dialog.device-dialog{width:min(640px,94vw);max-height:88dvh;overflow:auto;padding:22px 24px}
+.device-dialog h2{font-size:18px;margin:0 0 4px}
+.device-dialog h3{font-size:14px;margin:18px 0 8px}
+.device-dialog .rows{display:grid;gap:6px}
+.device-dialog .row{display:grid;grid-template-columns:9.5em 1fr;gap:10px;align-items:start;padding:8px 12px;border:1px solid var(--line);border-radius:var(--radius-sm);background:color-mix(in srgb,var(--bg) 40%,var(--paper));font-size:14px}
+.device-dialog .row b{font-weight:600;color:var(--muted);font-size:13px}
+.device-dialog .row.good{border-color:color-mix(in srgb,#2e8b57 40%,var(--line))}
+.device-dialog .row.bad{border-color:color-mix(in srgb,var(--danger) 45%,var(--line))}
+.device-dialog ol{margin:0;padding-left:1.4em;font-size:14px}
+.device-dialog ol li{margin:3px 0}
+.device-dialog .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.device-dialog .note{font-size:12px;color:var(--muted);margin:6px 0 0}
+.device-dialog .close-row{display:flex;justify-content:flex-end;margin-top:18px}
+.update-chip{cursor:pointer}
+
+/* ドロワー（iPad縦向き・狭い画面）：キャラクター欄を上に重ねて表示 */
+#paneBackdrop{position:fixed;inset:0;background:rgb(20 10 20 / .35);z-index:40}
+#paneBackdrop[hidden]{display:none}
+@media (min-width:901px) and (max-width:1199px){
+  .layout{grid-template-columns:215px 180px minmax(0,1fr);gap:12px;padding:12px 14px}
+  .layout.hide-characters{grid-template-columns:180px minmax(0,1fr)}
+  .layout.hide-categories{grid-template-columns:215px minmax(0,1fr)}
+  main > .panel{padding:22px 22px}
+}
+@media (max-width:900px){
+  .layout,.layout.hide-characters{grid-template-columns:175px minmax(0,1fr)}
+  .layout.hide-categories,.layout.hide-characters.hide-categories{grid-template-columns:minmax(0,1fr)}
+  #characterPane{
+    position:fixed;left:0;top:0;bottom:0;width:min(310px,86vw);max-height:none;z-index:45;
+    padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+    background:var(--bg);box-shadow:8px 0 30px rgb(0 0 0 / .18);overflow-y:auto;
+    animation:drawer-in .18s ease-out;
+  }
+  .grid{grid-template-columns:1fr}
+}
+@media (max-width:650px){
+  .layout,.layout.hide-characters,.layout.hide-categories,.layout.hide-characters.hide-categories{grid-template-columns:minmax(0,1fr)}
+}
+@keyframes drawer-in{from{transform:translateX(-30px);opacity:.4}to{transform:none;opacity:1}}
+
+/* タッチ操作（指・Apple Pencil） */
+@media (pointer:coarse){
+  button{min-height:40px;padding:8px 14px}
+  header .toolbar button{min-height:38px}
+  .tabs .tab{padding:10px 12px;font-size:14px}
+  #characters .char{padding:9px 10px;font-size:14px}
+  .folder-head button{min-height:34px;padding:4px 9px}
+  .entry .toolbar button,#content > .toolbar:first-child button{min-height:36px}
+  .entry > .toolbar:has(> .grip) button{min-height:34px;min-width:44px}
+  input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]),textarea,select{font-size:16px;padding:11px 12px}  /* 16px未満だとiPadで入力時に拡大されるため */
+  input[type=checkbox],input[type=radio]{inline-size:22px;block-size:22px}
+  input[type=range]{height:34px}
+  .check{padding:7px 13px}
+  .pane-heading button{min-height:36px;min-width:40px}
+}
+@media (hover:none) and (pointer:coarse){
+  .grip{visibility:hidden}  /* タッチではドラッグの代わりに ↑↓ ボタンで並べ替え */
+  .drop{display:none}       /* 画像はファイル選択（写真ライブラリ）から登録 */
+}
+@media print{#paneBackdrop,.net-badge{display:none!important}}
+</style></head><body><header><div><h1>🌸 Character Atelier <small>v1.5</small></h1><small>キャラクター設定工房 ｜ 人格・外見・世界観・ブランド</small></div><div class="toolbar"><label class="theme-control">テーマ <select id="theme"><optgroup label="ベーシック"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark 🌙</option></optgroup><optgroup label="パステル"><option value="sakura">Sakura 🌸</option><option value="mint">Mint 🌿</option><option value="lavender">Lavender 💜</option><option value="peach">Peach 🍑</option></optgroup><optgroup label="くすみ・ビジネス"><option value="mocha">Mocha ☕</option><option value="greige">Greige 🐇</option><option value="sage">Sage 🌿</option><option value="dusty-blue">Dusty Blue</option><option value="wine">Wine 🍷</option><option value="slate">Slate 🩶</option></optgroup></select></label><button id="toggleCharacters">キャラクター欄</button><button id="toggleCategories">カテゴリ欄</button><span id="status" class="status" role="status"></span><button id="backup">全設定バックアップ</button><button id="import">読み込み</button><input id="file" type="file" accept=".json,application/json" hidden style="display:none"></div></header><div class="layout" id="layout"><aside id="characterPane"><div class="panel"><div class="pane-heading"><h3>キャラクター</h3><button id="closeCharacters" title="キャラクター欄を閉じる">‹</button></div><div id="folderTools"></div><div id="characters" class="stack"></div><div class="stack" style="margin-top:14px"><button class="primary" id="add">＋ 新規キャラクター</button><button id="duplicate">現在の設定を複製</button><button id="sample">ゆあちゃんのサンプル追加</button><button class="danger" id="remove">現在のキャラクターを削除</button></div></div><div class="panel"><h3>使い方</h3><small>① キャラクターを選択<br>② 各タブで設定を編集<br>③ 出力タブでAI用設定を取得<br><br>編集はブラウザに自動保存されます。別端末への移行や消失対策にはJSONバックアップをご利用ください。<br><br>iPadで使うときは、右上のバッジからオフライン準備状況とホーム画面への追加方法を確認できます。</small></div></aside><aside id="categoryPane"><div class="panel"><div class="pane-heading"><h3>カテゴリ</h3><button id="closeCategories" title="カテゴリ欄を閉じる">‹</button></div><nav id="tabs" class="tabs"></nav></div></aside><main><div class="panel"><div id="heading"></div><div id="content"></div></div></main></div><footer>オフライン対応（ホーム画面アプリ可）・外部への送信なし ｜ 設定はこのブラウザ内に保存 ｜ v1.5 Multi Device Edition</footer><script>
+'use strict';
+const $=id=>document.getElementById(id), el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e}, uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
+const sections=[['identity','基本情報'],['speech','口調・文体'],['vocabulary','語彙辞書'],['traits','性格'],['emotions','感情別'],['relations','相手別'],['behavior','思考・反応'],['media','媒体別'],['constraints','制約・優先順位'],['examples','セリフ・テスト'],['output','出力']];
+const fields={identity:[['name','キャラクター名'],['version','設定バージョン'],['profile','プロフィール・背景','t'],['personality','性格','t'],['values','価値観','t'],['likes','好きなもの','t'],['dislikes','苦手なもの','t'],['world','世界観・設定上の事実','t']],speech:[['first','一人称'],['second','二人称'],['third','三人称'],['tone','基本口調','t'],['endings','基本語尾・使い分け','t'],['catchphrases','口癖・感嘆詞','t'],['politeness','敬語・丁寧さ'],['level','語彙の難易度'],['script','漢字・ひらがなの傾向'],['length','一文の長さ'],['tempo','話すテンポ・間'],['dialect','方言'],['punctuation','記号の使用'],['emoji','絵文字の使用'],['voice','発音・イントネーション','t']],behavior:[['decision','判断基準','t'],['reaction','反応パターン','t'],['affection','愛情表現','t'],['conflict','対立・失敗への対応','t'],['knowledge','知識・知らないことへの対応','t'],['humor','ユーモア・自発性','t']],constraints:[['required','必須ルール','t'],['forbidden','禁止事項','t'],['exceptions','例外・条件','t'],['priority','ルールの優先順位（上から優先）','t']]};
+const tables={vocabulary:{title:'語彙ルール',cols:[['source','一般表現'],['target','推奨表現'],['type','区分（推奨・許容・禁止）'],['note','条件・備考']]},emotions:{title:'感情別の話し方',cols:[['name','感情'],['rule','変化・ルール'],['example','セリフ例']]},relations:{title:'関係性別の話し方',cols:[['name','相手・関係性'],['address','呼び方'],['rule','口調・態度'],['example','セリフ例']]},media:{title:'媒体別の表現',cols:[['name','媒体'],['rule','表現ルール'],['example','例']]},examples:{title:'正例・誤例・テストケース',cols:[['scene','場面・入力'],['good','正例・期待する出力'],['bad','誤例'],['reason','理由・合格基準']]}};
+const traitNames=['ふわふわ感','甘えんぼ度','素直さ','無邪気さ','おっとり度','好奇心','感情表現','お姫様感','恥ずかしがり度','積極性','ツンツン度','毒舌度'];
+function blank(name='新しいキャラクター'){let c={id:uid(),identity:{name,version:'1.0.0'},speech:{},behavior:{},constraints:{},traits:[]};Object.keys(tables).forEach(k=>c[k]=[]);Object.keys(fields).forEach(k=>c[k]??={});c.gallery=[];c.history=[];return c}
+function sample(){let c=blank('花宮ゆあ（サンプル）');Object.assign(c.identity,{profile:'ふわふわぽやぽやがトレードマーク。誕生日は10月9日。',personality:'おっとり、素直、甘えんぼ',values:'かわいいもの、優しさ、安心感',likes:'くまさん、お花、甘いもの、おひるね',dislikes:'こわい話、虫さん'});c.speech={first:'ゆあ',second:'しののん、〇〇ちゃん',third:'〇〇ちゃん、〇〇さん',tone:'ふわふわ、優しく、のんびり',endings:'通常：～なの\n上機嫌：～なの～！\nお願い：～してほしいなぁ\n不満：～だもん\n疑問：～かなぁ？',catchphrases:'えへへ、ふわぁ、むぅ～',politeness:'基本はカジュアル。初対面は少し丁寧',level:'日常的な言葉',script:'ひらがな多め',length:'短め',tempo:'ゆっくり',dialect:'なし',punctuation:'～、…、♡ を適度に',emoji:'🧸🌸💕 を適度に'};c.vocabulary=[['熊','くまさん'],['寝る','ねんねする'],['抱きしめる','ぎゅーする'],['少し','ちょっぴり'],['一緒に','いっしょに']].map(([source,target])=>({source,target,type:'推奨',note:''}));c.traits=traitNames.map((name,i)=>({name,value:[95,90,95,85,90,75,85,65,70,40,10,0][i]}));c.emotions=[{name:'喜び',rule:'語尾が伸び、素直に喜ぶ',example:'わぁ～！ ゆあのだいすきなケーキなの～！'},{name:'不満',rule:'強い言葉を使わず拗ねる',example:'むぅ～……ゆあも行きたかったもん'},{name:'眠気',rule:'短文、間延び',example:'ふわぁ……もうねむねむなのぉ……'},{name:'照れ',rule:'言いよどみ、小さなお願い',example:'えへへ……ぎゅーしてほしいなぁ'},{name:'不安',rule:'言葉数が減る',example:'こわいの……おててつないでぇ……'}];c.relations=[{name:'しのちゃん',address:'しののん',rule:'安心感と親愛を素直に表現',example:'しのの～ん、ゆあもひとくちほしいの～♡'},{name:'初対面',address:'〇〇さん',rule:'控えめで柔らかい',example:'あのぉ……いただいていいのかなぁ？'},{name:'フォロワー',address:'みんな',rule:'明るく親しみやすい',example:'今日はケーキを食べたの～！'}];c.behavior={decision:'楽しいか、かわいいか、安心できるか',reaction:'褒められると照れながら喜ぶ',affection:'ぎゅー、なでなで、いっしょに過ごす',conflict:'強く否定せず自分の気持ちを伝える',knowledge:'知らないことは素直に質問する',humor:'無邪気な発言。好きなことは自分から提案する'};c.media=[{name:'SNS',rule:'短文、絵文字少量',example:''},{name:'小説',rule:'感情や状況に応じた自然な会話',example:''},{name:'AIチャット',rule:'相手の発言に反応する',example:''},{name:'LINEスタンプ',rule:'ひと目で伝わる短いセリフ',example:'おはよなの～！'}];c.constraints={required:'一人称は「ゆあ」。優しい言葉を使う。',forbidden:'乱暴な言葉、過剰な赤ちゃん言葉、全ての文末を「なの」にすること、未設定の事実の捏造',exceptions:'初対面では少し丁寧にする',priority:'公式設定・禁止事項\n相手と場面に応じたルール\n基本口調\n媒体別の調整'};c.examples=[{scene:'お花畑に来た',good:'わぁ～！ お花さんがいっぱいなの！ しののん、ここでお写真撮ってほしいなぁ♡',bad:'お花畑マジ最高！！ めっちゃ映えるじゃん！',reason:'柔らかい語彙と自然な語尾を保つ'}];return c}
+const defs=(str)=>str.split('|').map(x=>{let [k,l]=x.split(':');return [k,l,'t']});
+fields.identity.push(...defs('reading:読み方|english:英語表記|nickname:愛称|birthday:誕生日|age:年齢・外見年齢|blood:血液型|gender:性別|species:種族・存在種別|height:身長|weight:体重|origin:出身地|home:居住地|role:職業・役割|tagline:キャッチコピー|shortProfile:短文プロフィール|nameOrigin:名前の由来|creation:誕生経緯|rights:制作者・権利情報'));
+fields.personality=defs('strengths:長所|weaknesses:短所|firstImpression:第一印象|privateSelf:親しい相手に見せる姿|gap:意外な一面|belief:信念|desire:欲求|goal:夢・目標|fear:不安・恐怖|complex:コンプレックス|growth:精神的な成長|selfView:自己認識|othersView:他者からの評価');
+fields.lifestyle=defs('food:食べ物|drink:飲み物|animal:動物|flower:花|color:色|season:季節・天気|fashion:ファッション|hobbies:趣味|skills:特技|weakSkills:苦手なこと|places:好きな場所|treasure:宝物|music:音楽|scent:香り|morning:朝の習慣|night:夜の習慣|holiday:休日|gestures:癖・仕草|relax:ストレス解消法');
+fields.visual=defs('body:体型・頭身・シルエット|face:顔立ち|eyes:瞳・目の形|brows:眉|hair:髪色・長さ・髪質・髪型|bangs:前髪|skin:肌|limbs:手足|makeup:メイク|unique:固有の特徴|expression:表情|pose:姿勢・ポーズ|mood:雰囲気|fixed:固定要素|semiFixed:準固定要素|variable:自由に変更できる要素');
+fields.worldbuilding=defs('name:世界観名称|concept:コンセプト|era:時代・舞台|laws:世界の法則|existence:存在の定義|places:主要な場所|culture:文化・行事|palette:世界観の色彩|direction:物語の方向性|forbidden:禁止設定');
+fields.brand=defs('concept:ブランドコンセプト|mission:ミッション|values:コアバリュー|image:ブランドイメージ|audience:ターゲット|emotion:感情的価値|unique:独自性|motifs:モチーフ・象徴|tagline:キャッチコピー|fans:ファンとの関係|ng:NG事項|future:将来の展開|logo:ロゴ・サイン・フォント');
+Object.assign(tables,{custom:{title:'カスタム設定',cols:[['name','項目名'],['value','設定値'],['note','分類・備考']]},palette:{title:'カラーパレット',cols:[['name','色の役割'],['color','カラーコード'],['note','用途・備考']]},connections:{title:'人間関係',cols:[['target','相手キャラクター名'],['type','関係性'],['address','呼び方'],['reverse','呼ばれ方'],['closeness','親密度'],['meeting','出会い・思い出'],['note','関係の変化・備考']]},episodes:{title:'年表・エピソード',cols:[['date','日付（YYYY-MM-DD または任意）'],['title','出来事'],['type','現実・物語・記念日など'],['detail','詳細'],['status','公式・仮設定など']]}});
+sections.unshift(['dashboard','概要']);sections.splice(2,0,['personality','内面・価値観'],['lifestyle','趣味・生活'],['visual','容姿'],['palette','カラー'],['gallery','ギャラリー'],['connections','人間関係'],['worldbuilding','世界観'],['episodes','年表・物語'],['brand','ブランド'],['custom','カスタム']);sections.splice(sections.length-1,0,['history','変更履歴']);
+const KEY='characterVoiceStudio.v1';let state,tab='dashboard',format='prompt';try{state=JSON.parse(localStorage.getItem(KEY))}catch{}if(!state||!Array.isArray(state.characters)||!state.characters.length){let c=sample();state={characters:[c],selected:c.id}}function current(){return state.characters.find(c=>c.id===state.selected)||state.characters[0]}
+
+const themeNames=Array.from($('theme').options,o=>o.value), systemTheme=matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(){let t=themeNames.includes(state.theme)?state.theme:'sakura';$('theme').value=t;document.documentElement.dataset.theme=t==='system'?(systemTheme.matches?'dark':'light'):t}
+$('theme').onchange=()=>{state.theme=$('theme').value;applyTheme();save()};systemTheme.addEventListener('change',applyTheme);
+function validImage(v){return typeof v==='string'&&v.length<=700000&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(v)}
+function avatar(c){let im=el('img',undefined,'avatar');im.src=c.image;im.alt='';return im}
+function heading(){let c=current(), h=$('heading'), text=el('div');text.append(el('h2',c.identity.name||'名称未設定'),el('small','設定バージョン '+(c.identity.version||'未設定')));h.className='heading-row';h.replaceChildren();if(validImage(c.image))h.append(avatar(c));h.append(text)}
+async function encodeImage(file){if(file.size>20*1024*1024)throw Error('20MB以下の画像を選択してください');if(!['image/jpeg','image/png','image/webp','image/gif','image/avif'].includes(file.type))throw Error('対応画像形式を選択してください');let url=URL.createObjectURL(file);try{let im=new Image();im.src=url;await im.decode();let scale=Math.min(1,640/Math.max(im.naturalWidth,im.naturalHeight));let canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(im.naturalWidth*scale));canvas.height=Math.max(1,Math.round(im.naturalHeight*scale));canvas.getContext('2d').drawImage(im,0,0,canvas.width,canvas.height);let result=canvas.toDataURL('image/webp',0.82);if(!validImage(result))throw Error('画像が大きすぎます。小さい画像を選択してください');return result}finally{URL.revokeObjectURL(url)}}
+function imageEditor(p,c){let box=el('div',undefined,'image-editor'), preview;if(validImage(c.image)){preview=el('img',undefined,'portrait');preview.src=c.image;preview.alt=c.identity.name+'のキャラクター画像'}else{preview=el('div','画像未登録','portrait image-placeholder')}let controls=el('div',undefined,'stack'), input=el('input'), pick=el('button',c.image?'画像を変更':'画像を登録','primary'), remove=el('button','画像を削除','danger');input.type='file';input.accept='image/jpeg,image/png,image/webp,image/gif,image/avif';input.hidden=true;input.style.display='none';pick.onclick=()=>input.click();remove.disabled=!c.image;remove.onclick=()=>{delete c.image;save();render()};input.onchange=async()=>{let f=input.files[0];if(!f)return;pick.disabled=true;try{let img=await encodeImage(f);if(!state.characters.includes(c))return;c.image=img;save();render()}catch(e){alert('画像登録失敗：'+e.message)}finally{pick.disabled=false;input.value=''}};controls.append(el('h3','キャラクター画像'),el('small','JPG / PNG / WebP / GIF / AVIF（20MB以下）。長辺640px以内に縮小して保存します。GIFは静止画になります。'),pick,remove,input,el('small','画像はJSONバックアップに含まれます。AI用プロンプト・YAMLには含まれません。'));box.append(preview,controls);p.append(box)}
+
+let db=null, pending=Promise.resolve(), ready=false;
+function hydrate(c){for(let k of Object.keys(fields))c[k]??={};for(let k of Object.keys(tables))c[k]??=[];c.gallery??=[];c.history??=[];return c}
+function openDB(){return new Promise((resolve,reject)=>{let r=indexedDB.open('CharacterAtelier',1);r.onupgradeneeded=()=>r.result.createObjectStore('workspace');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('DB blocked'))})}
+function dbRead(){return new Promise((resolve,reject)=>{let r=db.transaction('workspace').objectStore('workspace').get('state');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function dbWrite(snapshot){return new Promise((resolve,reject)=>{let t=db.transaction('workspace','readwrite');t.objectStore('workspace').put(snapshot,'state');t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error)})}
+function save(){if(!ready)return;let snapshot=structuredClone(state);stripWorkspace(snapshot);$('status').textContent='保存中…';pending=pending.catch(()=>{}).then(async()=>{if(db)await dbWrite(snapshot);else localStorage.setItem('characterAtelier.v12',JSON.stringify(snapshot));$('status').textContent=db?'✓ IndexedDB 保存済み':'✓ 代替保存（localStorage）'}).catch(()=>{$('status').textContent='保存失敗：JSONバックアップを作成してください'})}
+async function init(){try{db=await openDB();let stored=await dbRead();if(stored?.characters?.length)state=stored;else{try{let fallback=JSON.parse(localStorage.getItem('characterAtelier.v12'));if(fallback?.characters?.length)state=fallback}catch{}}}catch{db=null;try{let fallback=JSON.parse(localStorage.getItem('characterAtelier.v12'));if(fallback?.characters?.length)state=fallback}catch{}}state.characters.forEach(hydrate);ready=true;applyTheme();render();save()}
+
+function renderList(){let p=$('characters');p.replaceChildren();state.characters.forEach(c=>{let b=el('button',c.identity.name||'名称未設定','char'+(c.id===current().id?' active':''));if(validImage(c.image)){b.prepend(avatar(c))}b.onclick=()=>{state.selected=c.id;save();render()};p.append(b)})}
+function field(parent,label,value,change,multi=false){let w=el('div',undefined,'field'),id=uid(),l=el('label',label);l.htmlFor=id;let i=el(multi?'textarea':'input');i.id=id;i.value=value??'';i.oninput=()=>change(i.value);w.append(l,i);parent.append(w);return w}
+function render(){renderList();heading();let n=$('tabs');n.replaceChildren();sections.forEach(([k,v])=>{let b=el('button',v,'tab'+(tab===k?' active':''));b.onclick=()=>{tab=k;render()};n.append(b)});let p=$('content');p.replaceChildren();let c=current();if(tab==='dashboard')dashboard(p,c);else if(tab==='gallery')gallery(p,c);else if(tab==='history')historyEditor(p,c);else if(fields[tab]){if(tab==='identity')imageEditor(p,c);let g=el('div',undefined,'grid');fields[tab].forEach(([k,l,t])=>field(g,l,c[tab][k],v=>{c[tab][k]=v;save();if(tab==='identity'&&(k==='name'||k==='version')){renderList();heading()}},t==='t'));p.append(g)}else if(tables[tab]){let spec=tables[tab];if(tab==='connections')relationGraph(p,c);if(tab==='episodes'){let sort=el('button','日付順に並べ替え');sort.onclick=()=>{c.episodes.sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));save();render()};p.append(sort)}p.append(el('h3',spec.title),el('small','必要な項目を自由に追加・削除できます。空欄はAI用プロンプトでは省略されます。'));c[tab].forEach((r,i)=>{let box=el('div',undefined,'entry'),bar=el('div',undefined,'toolbar');bar.append(el('strong',`項目 ${i+1}`));let del=el('button','削除','danger');del.onclick=()=>{c[tab].splice(i,1);save();render()};bar.append(del);let g=el('div',undefined,'grid');spec.cols.forEach(([k,l],j)=>{let w=field(g,l,r[k],v=>{r[k]=v;save()},j>0);if(tab==='palette'&&k==='color'){let sw=el('input');sw.type='color';sw.value=/^#[0-9a-f]{6}$/i.test(r[k])?r[k]:'#d79baf';sw.oninput=()=>{r[k]=sw.value;w.querySelector('textarea,input').value=sw.value;save()};w.append(sw)}if(tab==='connections'&&k==='target'){let sel=el('select');sel.append(new Option('登録キャラクターから選択',''));state.characters.filter(x=>x.id!==c.id).forEach(x=>sel.append(new Option(x.identity.name,x.identity.name)));sel.onchange=()=>{if(sel.value){r[k]=sel.value;w.querySelector('input').value=sel.value;save()}};w.append(sel)}});box.append(bar,g);p.append(box)});let b=el('button','＋ 項目を追加','primary');b.onclick=()=>{c[tab].push({});save();render()};p.append(b)}else if(tab==='traits'){p.append(el('small','0〜100は性格の強弱の目安です。不要な項目は削除できます。'));c.traits.forEach((r,i)=>{let box=el('div',undefined,'entry');field(box,'性格項目',r.name,v=>{r.name=v;save()});let row=el('div',undefined,'range'),s=el('input'),o=el('output',String(r.value));s.type='range';s.min=0;s.max=100;s.value=r.value;s.setAttribute('aria-label',r.name||'性格の強さ');s.oninput=()=>{r.value=Number(s.value);o.textContent=s.value;save()};let d=el('button','削除');d.onclick=()=>{c.traits.splice(i,1);save();render()};row.append(s,o,d);box.append(row);p.append(box)});let b=el('button','＋ 性格項目を追加','primary');b.onclick=()=>{c.traits.push({name:'',value:50});save();render()};let preset=el('button','標準項目を追加');preset.onclick=()=>{traitNames.filter(n=>!c.traits.some(r=>r.name===n)).forEach(name=>c.traits.push({name,value:50}));save();render()};let bar=el('div',undefined,'toolbar');bar.append(b,preset);p.append(bar)}else output(p,c)}
+
+function dashboard(p,c){p.append(el('h3','キャラクター概要'),el('p',c.identity.tagline||c.identity.profile||'プロフィールを設定しましょう。'));let stats=el('div',undefined,'grid');for(let [label,value] of [['画像',c.gallery.length+(c.image?1:0)],['人間関係',c.connections.length],['エピソード',c.episodes.length],['保存バージョン',c.history.length]]){let b=el('div',undefined,'entry');b.append(el('small',label),el('h2',String(value)));stats.append(b)}p.append(stats,el('h3','設定充足度（入力済み項目の割合）'));for(let [k,label] of sections){if(!fields[k]&&!tables[k])continue;let all=fields[k]?.length||1, n=fields[k]?fields[k].filter(([key])=>String(c[k][key]||'').trim()).length:Number(c[k].some(r=>Object.values(r).some(v=>String(v).trim())));let row=el('div',undefined,'progress-row'), meter=el('progress');meter.max=all;meter.value=n;let b=el('button',label);b.onclick=()=>{tab=k;render()};row.append(b,meter,el('small',Math.round(n/all*100)+'%'));p.append(row)}}
+function gallery(p,c){p.append(el('h3','ビジュアルギャラリー'),el('small','複数画像を登録できます。長辺640px以内、画像はJSONに含まれます。'));let input=el('input');input.type='file';input.multiple=true;input.accept='image/jpeg,image/png,image/webp,image/gif,image/avif';input.onchange=async()=>{let files=[...input.files],errors=[];input.disabled=true;for(let f of files){try{let src=await encodeImage(f);if(state.characters.includes(c))c.gallery.push({src,title:f.name,category:'参考',note:''})}catch(e){errors.push(f.name+'：'+e.message)}}save();render();if(errors.length)alert(errors.join('\n'))};p.append(input);let g=el('div',undefined,'grid');c.gallery.forEach((r,i)=>{let b=el('div',undefined,'entry'),im=el('img',undefined,'portrait');im.src=r.src;im.alt=r.title;b.append(im);for(let [k,l] of [['title','画像名'],['category','分類・公式/参考/旧設定'],['note','タグ・制作日・プロンプト・備考']])field(b,l,r[k],v=>{r[k]=v;save()},k==='note');let main=el('button','代表画像に設定'),del=el('button','削除','danger');main.onclick=()=>{c.image=r.src;save();render()};del.onclick=()=>{if(confirm('画像を削除しますか？')){c.gallery.splice(i,1);save();render()}};b.append(main,del);g.append(b)});p.append(g)}
+function relationGraph(p,c){let graph=el('div',undefined,'relation-graph');graph.append(el('strong',c.identity.name));let list=el('div',undefined,'grid');for(let r of c.connections){if(!r.target)continue;let node=el('div',undefined,'entry');node.append(el('small','↳ '+(r.type||'関係未設定')),el('h3',r.target),el('small',r.address||''));list.append(node)}graph.append(list);p.append(graph,el('small','相関図は現在のキャラクターを中心に表示します。編集後にタブを開き直すと反映されます。'))}
+function historyEditor(p,c){p.append(el('h3','設定バージョン・変更履歴'),el('small','任意のタイミングで復元可能なスナップショットを保存します。自動保存とは別です。'));let label=el('input');label.placeholder='変更内容・バージョン名';let b=el('button','現在の設定を記録','primary');b.onclick=()=>{let {history,...snap}=c;c.history.unshift({date:new Date().toISOString(),label:label.value||c.identity.version||'設定記録',snapshot:structuredClone(snap)});save();render()};p.append(label,b);c.history.forEach((r,i)=>{let box=el('div',undefined,'entry');box.append(el('h3',r.label),el('small',new Date(r.date).toLocaleString('ja-JP')+' ｜ '+(r.snapshot.identity.version||'')));let restore=el('button','復元'),del=el('button','履歴削除','danger');restore.onclick=()=>{if(!confirm('この設定を復元しますか？ 現在の設定も履歴に記録します。'))return;let {history,...old}=c;history.unshift({date:new Date().toISOString(),label:'復元前の設定',snapshot:structuredClone(old)});let next=hydrate(structuredClone(r.snapshot));next.id=c.id;next.folderId=c.folderId;next.history=history;state.characters[state.characters.indexOf(c)]=next;save();render()};del.onclick=()=>{if(confirm('この履歴を削除しますか？')){c.history.splice(i,1);save();render()}};box.append(restore,del);p.append(box)})}
+
+function clean(v){if(Array.isArray(v))return v.map(clean).filter(x=>x!==undefined);if(v&&typeof v==='object'){let o={};for(let [k,x] of Object.entries(v)){let y=clean(x);if(y!==undefined)o[k]=y}return Object.keys(o).length?o:undefined}return v===''||v==null?undefined:v}
+function data(c){let {id,image,history,gallery,...rest}=c;delete rest.meta;delete rest.tags;delete rest.folderId;return {...rest,gallery:(gallery||[]).map(({src,...meta})=>meta)}}function yaml(v,depth=0){let pad='  '.repeat(depth);if(Array.isArray(v)){if(!v.length)return '[]';return v.map(x=>typeof x==='object'&&x!==null?pad+'-\n'+yaml(x,depth+1):pad+'- '+JSON.stringify(x)).join('\n')}if(v&&typeof v==='object'){if(!Object.keys(v).length)return '{}';return Object.entries(v).map(([k,x])=>{let nested=x&&typeof x==='object'&&Object.keys(x).length;return pad+JSON.stringify(k)+':'+(nested?'\n'+yaml(x,depth+1):' '+(Array.isArray(x)?'[]':x&&typeof x==='object'?'{}':JSON.stringify(x)))}).join('\n')}return JSON.stringify(v)}
+function prompt(c){let lines=['# キャラクター発話設定：'+(c.identity.name||'名称未設定'),'以下の設定を基にキャラクターの発話を生成してください。未設定の事実は創作で補完せず、場面・相手・媒体に合わせて自然に調整してください。禁止事項と明示された優先順位を守り、語尾や口癖を機械的に繰り返さないでください。'];for(let [k,label] of sections){if(['output','dashboard','history','gallery'].includes(k))continue;let a=[];if(fields[k]){for(let [key,l] of fields[k])if(c[k][key]?.trim())a.push('- '+l+'：'+c[k][key])}else if(tables[k]){for(let r of c[k]){let parts=tables[k].cols.filter(([key])=>r[key]?.trim()).map(([key,l])=>l+'：'+r[key]);if(parts.length)a.push('- '+parts.join('\n  '))}}else if(k==='traits'){a=c.traits.filter(r=>r.name.trim()).map(r=>'- '+r.name+'：'+r.value+'/100（強弱の目安）')}if(a.length)lines.push('\n## '+label,...a)}return lines.join('\n')}
+function download(name,body,type='text/plain'){let a=el('a'),u=URL.createObjectURL(new Blob([body],{type:type+';charset=utf-8'}));a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function output(p,c){p.append(el('h3','AI用設定の出力'),el('small','プロンプトはAIへの貼り付け用。JSONは構造化データ、YAMLは設定ファイルとして利用できます。'));let bar=el('div',undefined,'toolbar');bar.style.margin='12px 0';let select=el('select');select.style.width='auto';for(let [v,l] of [['prompt','AI用プロンプト / Markdown'],['yaml','YAML'],['json','JSON（再読み込み可能）']]){let opt=el('option',l);opt.value=v;select.append(opt)}select.value=format;select.onchange=()=>{format=select.value;render()};let out=el('textarea');out.id='preview';out.readOnly=true;out.setAttribute('aria-label','出力内容');out.value=format==='prompt'?prompt(c):format==='yaml'?yaml(data(c)):JSON.stringify(c,null,2);let cp=el('button','コピー','primary');cp.onclick=async()=>{try{await navigator.clipboard.writeText(out.value);cp.textContent='コピーしました'}catch{out.focus();out.select();try{cp.textContent=document.execCommand('copy')?'コピーしました':'選択済み：手動でコピーしてください'}catch{cp.textContent='選択済み：手動でコピーしてください'}}};let dl=el('button','ファイル保存');dl.onclick=()=>download((c.identity.name||'character').replace(/[\\/:*?"<>|]/g,'_')+'.'+({prompt:'md',yaml:'yaml',json:'json'}[format]),out.value,format==='json'?'application/json':'text/plain');bar.append(select,cp,dl);p.append(bar,out,el('small','文字数：'+out.value.length.toLocaleString()+' ｜ AIへの送信や自動テストは行いません。'))}
+function add(c){state.characters.push(c);state.selected=c.id;tab='identity';save();render()}
+$('add').onclick=()=>add(blank());$('sample').onclick=()=>add(sample());$('duplicate').onclick=()=>{let c=JSON.parse(JSON.stringify(current()));c.id=uid();c.identity.name+='（コピー）';add(c)};$('remove').onclick=()=>{if(!confirm('「'+current().identity.name+'」を削除しますか？'))return;state.characters=state.characters.filter(c=>c.id!==current().id);if(!state.characters.length)state.characters.push(blank());state.selected=state.characters[0].id;save();render()};$('backup').onclick=()=>download('character_atelier_backup.json',JSON.stringify({schemaVersion:3,...state},null,2),'application/json');$('import').onclick=()=>$('file').click();
+function normalize(raw){if(!raw||typeof raw!=='object'||!raw.identity||typeof raw.identity.name!=='string')throw Error('キャラクター形式が正しくありません');let c=blank();for(let [section,defs] of Object.entries(fields)){for(let [key] of defs){let v=raw[section]?.[key];if(typeof v==='string')c[section][key]=v}}for(let [section,spec] of Object.entries(tables)){if(Array.isArray(raw[section]))c[section]=raw[section].filter(r=>r&&typeof r==='object').map(r=>Object.fromEntries(spec.cols.map(([k])=>[k,typeof r[k]==='string'?r[k]:''])))}if(Array.isArray(raw.traits))c.traits=raw.traits.filter(r=>r&&typeof r.name==='string').map(r=>({name:r.name,value:Number.isFinite(Number(r.value))?Math.max(0,Math.min(100,Number(r.value))):50}));if(validImage(raw.image))c.image=raw.image;if(Array.isArray(raw.gallery))c.gallery=raw.gallery.filter(x=>x&&validImage(x.src)).map(x=>({src:x.src,title:String(x.title||''),category:String(x.category||''),note:String(x.note||'')}));if(Array.isArray(raw.history))c.history=raw.history.filter(x=>x&&x.snapshot?.identity&&typeof x.snapshot.identity.name==='string').map(x=>({date:String(x.date||''),label:String(x.label||''),snapshot:normalize({...x.snapshot,history:[]})}));return c}
+$('file').onchange=async()=>{let f=$('file').files[0];if(!f)return;try{let raw=JSON.parse(await f.text()),items=Array.isArray(raw.characters)?raw.characters:[raw];if(!items.length)throw Error('設定が空です');let imported=items.map(normalize);if(!confirm(imported.length+'件のキャラクターを追加しますか？ 既存設定は上書きされません。'))return;state.characters.push(...imported);if(themeNames.includes(raw.theme)){state.theme=raw.theme;applyTheme()}state.selected=imported[0].id;tab='identity';save();render()}catch(e){alert('読み込み失敗：'+e.message)}finally{$('file').value=''}};
+// v1.4 extensions
+const baseRender=render, baseHydrate=hydrate, baseNormalize=normalize, baseDashboard=dashboard, baseData=data, basePrompt=prompt, baseInit=init, baseValid=validImage;
+const statuses=['公式','仮設定','IF設定','旧設定'];
+const purposes={ 'キャラクター会話':['identity','personality','speech','vocabulary','traits','emotions','relations','behavior','constraints','examples'], 'イラスト生成':['identity','visual','palette','brand','constraints','gallery'], 'ドール写真企画':['identity','visual','palette','lifestyle','brand','activities','constraints'], '小説・物語':['identity','personality','speech','behavior','connections','worldbuilding','episodes','constraints'], 'SNS投稿':['identity','speech','media','brand','episodes','constraints'], '衣装デザイン':['identity','visual','palette','lifestyle','brand','constraints'], 'グッズ制作':['identity','visual','palette','brand','constraints'], 'LINEスタンプ':['speech','emotions','examples','visual','constraints']};
+const purposeEN={'キャラクター会話':'Character dialogue','イラスト生成':'Illustration','ドール写真企画':'Doll photography','小説・物語':'Fiction','SNS投稿':'Social media','衣装デザイン':'Costume design','グッズ制作':'Merchandise','LINEスタンプ':'Sticker design'};
+sections.splice(sections.length-1,0,['activities','撮影・活動'],['shared','共有世界観'],['templates','AIテンプレート'],['search','全文検索'],['integrity','整合性'],['bible','設定資料集']);
+tables.activities={title:'撮影企画・活動管理',cols:defs('title:企画名|date:予定日|stage:進捗|location:場所|concept:テーマ・構図|outfit:衣装・小物|todo:準備・ToDo|result:成果・記録|url:参考URL').map(x=>x.slice(0,2))};
+function ensure(){state.assets??={};state.worlds??=[];state.templates??=[];state.favorites??=[];state.characters.forEach(hydrate)}
+hydrate=function(c){baseHydrate(c);c.meta??={};c.worldId??='';c.folderId??='';return c};
+const btn=(label,fn,cls)=>{let b=el('button',label,cls);b.onclick=fn;return b};
+function choice(parent,label,values,value,fn){let w=el('div',undefined,'field'),l=el('label',label),s=el('select');for(let v of values){let [key,text]=Array.isArray(v)?v:[v,v];s.append(new Option(text,key))}s.value=value;let id=uid();s.id=id;l.htmlFor=id;s.onchange=()=>fn(s.value);w.append(l,s);parent.append(w);return s}
+function meta(c,key){return c.meta[key]??={status:'公式',tags:''}}
+function metabar(parent,obj){}
+function reorder(arr,i,j){if(j<0||j>=arr.length||i===j)return;arr.splice(j,0,arr.splice(i,1)[0]);save();render()}
+function orderControls(box,arr,i){let b=el('div',undefined,'toolbar');let up=btn('↑',()=>reorder(arr,i,i-1)),down=btn('↓',()=>reorder(arr,i,i+1));up.disabled=i===0;down.disabled=i===arr.length-1;let grip=el('span','⠿ ドラッグで移動','grip');grip.draggable=true;grip.ondragstart=e=>{e.dataTransfer.setData('text/plain',String(i));e.dataTransfer.effectAllowed='move'};box.ondragover=e=>e.preventDefault();box.ondrop=e=>{e.preventDefault();let n=Number(e.dataTransfer.getData('text/plain'));if(Number.isInteger(n)&&n>=0&&n<arr.length)reorder(arr,n,i)};b.append(grip,up,down);box.prepend(b)}
+function assetId(s){return typeof s==='string'&&s.startsWith('asset:')?s.slice(6):null}
+function imageSource(s,full=false){let a=state.assets?.[assetId(s)];return a?(full?a.original:a.thumb):baseValid(s)?s:''}
+validImage=function(s){return !!imageSource(s)};
+async function digest(s){if(crypto.subtle){let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return (h>>>0).toString(16)+'-'+s.length}
+async function registerImage(original,thumb){let id=await digest(original);while(state.assets[id]&&state.assets[id].original!==original)id+='x';state.assets[id]??={original,thumb};return 'asset:'+id}
+async function encodeNew(file){if(file.size>20*1024*1024||!/^image\/(jpeg|png|webp|gif|avif)$/.test(file.type))throw Error('対応画像・20MB以下を指定してください');let original=await new Promise((ok,no)=>{let r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(file)});let im=new Image();im.src=original;await im.decode();let scale=Math.min(1,320/Math.max(im.naturalWidth,im.naturalHeight)),cv=el('canvas');cv.width=Math.max(1,Math.round(im.naturalWidth*scale));cv.height=Math.max(1,Math.round(im.naturalHeight*scale));cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);return registerImage(original,cv.toDataURL('image/webp',.83))}
+encodeImage=encodeNew;
+async function migrateImages(c){if(baseValid(c.image))c.image=await registerImage(c.image,c.image);for(let g of c.gallery||[])if(baseValid(g.src))g.src=await registerImage(g.src,g.src);for(let h of c.history||[])if(h.snapshot)await migrateImages(h.snapshot)}
+avatar=function(c){let im=el('img',undefined,'avatar');im.src=imageSource(c.image);im.alt='';return im};
+const oldImageEditor=imageEditor;imageEditor=function(p,c){oldImageEditor(p,c);let im=p.querySelector('.portrait');if(im?.tagName==='IMG'){im.src=imageSource(c.image);im.onclick=()=>lightbox(c.image)}let sm=p.querySelector('.image-editor small');if(sm)sm.textContent='JPG / PNG / WebP / GIF / AVIF（20MB以下）。原画像と320pxサムネイルを別々に保存。'};
+function lightbox(s){let d=el('dialog'),im=el('img');im.src=imageSource(s,true);im.style.cssText='max-width:100%;max-height:75vh;object-fit:contain';d.append(btn('閉じる',()=>d.close()),im);d.onclose=()=>d.remove();document.body.append(d);d.showModal()}
+gallery=function(p,c){p.append(el('h3','ビジュアルギャラリー'),el('small','原画像を保持・同一画像を共通参照。画像クリックで拡大。'));let inp=el('input');inp.type='file';inp.multiple=true;inp.accept='image/jpeg,image/png,image/webp,image/gif,image/avif';async function upload(files){inp.disabled=true;let errors=[];for(let f of files){try{let src=await encodeNew(f);c.gallery.push({src,title:f.name,category:'参考',note:'',})}catch(e){errors.push(f.name+': '+e.message)}}save();render();if(errors.length)alert(errors.join('\n'))}inp.onchange=()=>upload([...inp.files]);let drop=el('div','画像をここにドロップ','drop');drop.ondragover=e=>e.preventDefault();drop.ondrop=e=>{e.preventDefault();upload([...e.dataTransfer.files])};p.append(inp,drop);let reuse=el('select');reuse.append(new Option('登録済み画像を再利用',''));for(let [id,a] of Object.entries(state.assets))reuse.append(new Option(id.slice(0,12),'asset:'+id));p.append(reuse,btn('共通画像を追加',()=>{if(reuse.value){c.gallery.push({src:reuse.value,title:'共通画像'});save();render()}}));let grid=el('div',undefined,'grid');c.gallery.forEach((r,i)=>{let b=el('div',undefined,'entry'),im=el('img',undefined,'portrait');im.src=imageSource(r.src);im.alt=r.title||'';im.onclick=()=>lightbox(r.src);b.append(im);for(let [k,l] of [['title','画像名'],['category','分類'],['note','制作日・プロンプト・備考']])field(b,l,r[k],v=>{r[k]=v;save()},k==='note');metabar(b,r);b.append(btn('代表画像に設定',()=>{c.image=r.src;save();render()}),btn('削除',()=>{if(confirm('画像参照を削除しますか？')){c.gallery.splice(i,1);save();render()}}));orderControls(b,c.gallery,i);grid.append(b)});p.append(grid)};
+function customEditor(p,c){p.append(el('h3','カスタム項目'));c.custom.forEach((r,i)=>{let b=el('div',undefined,'entry');field(b,'項目名',r.name,v=>{r.name=v;save()});choice(b,'入力形式',['テキスト','長文','数値','日付','カラー','チェック','選択','スライダー'],r.inputType||'テキスト',v=>{r.inputType=v;save();render()});if(r.inputType==='選択'){let opt=field(b,'選択肢（カンマ区切り）',r.options,v=>{r.options=v;save()});opt.querySelector('input').onchange=()=>render();choice(b,'設定値',['',...(r.options||'').split(/[,、]/).filter(Boolean)],r.value||'',v=>{r.value=v;save()})}else{let w=field(b,'設定値',r.value,v=>{r.value=v;save()},r.inputType==='長文'),inp=w.querySelector('input');if(inp){let types={'数値':'number','日付':'date','カラー':'color','チェック':'checkbox','スライダー':'range'};if(types[r.inputType])inp.type=types[r.inputType];if(inp.type==='checkbox'){inp.checked=r.value==='true';inp.oninput=()=>{r.value=String(inp.checked);save()}}if(inp.type==='range'){inp.min=0;inp.max=100;let o=el('output',inp.value);w.append(o);inp.oninput=()=>{r.value=inp.value;o.textContent=inp.value;save()}}}}field(b,'備考',r.note,v=>{r.note=v;save()},true);metabar(b,r);orderControls(b,c.custom,i);b.append(btn('削除',()=>{c.custom.splice(i,1);save();render()}));p.append(b)});p.append(btn('＋ 項目を追加',()=>{c.custom.push({name:'',value:'',inputType:'テキスト'});save();render()},'primary'))}
+function worldEditor(p,c){p.append(el('h3','共有世界観・舞台'),el('small','複数キャラクターが同じ世界観を参照できます。'));choice(p,'所属世界観',[['','未所属'],...state.worlds.map(w=>[w.id,w.name||'無題'])],c.worldId,v=>{c.worldId=v;save();render()});p.append(btn('＋ 世界観を追加',()=>{let w={id:uid(),name:'新しい世界観',places:[]};state.worlds.push(w);c.worldId=w.id;save();render()}));for(let w of state.worlds){let b=el('div',undefined,'entry');for(let [k,l] of [['name','世界観名'],['concept','コンセプト'],['era','時代'],['laws','法則・制約'],['culture','文化・歴史']])field(b,l,w[k],v=>{w[k]=v;save()},k!=='name');metabar(b,w);b.append(el('small','所属：'+state.characters.filter(x=>x.worldId===w.id).map(x=>x.identity.name).join('、')));w.places??=[];w.places.forEach((r,i)=>{let x=el('div',undefined,'entry');for(let [k,l] of [['name','舞台名'],['description','外観・雰囲気'],['role','物語での役割']])field(x,l,r[k],v=>{r[k]=v;save()},k!=='name');metabar(x,r);x.append(btn('舞台削除',()=>{w.places.splice(i,1);save();render()}));b.append(x)});b.append(btn('＋ 舞台追加',()=>{w.places.push({});save();render()}),btn('世界観削除',()=>{if(confirm('世界観を削除しますか？ 所属参照は整合性画面で確認できます。')){state.worlds=state.worlds.filter(x=>x!==w);save();render()}}));p.append(b)}}
+function templateEditor(p){p.append(el('h3','プロンプトテンプレート'),el('small','{{settings}} は設定本文、{{request}} は追加指示、{{name}} は名前に置換します。'));state.templates.forEach((r,i)=>{let b=el('div',undefined,'entry');field(b,'テンプレート名',r.name,v=>{r.name=v;save()});choice(b,'用途',Object.keys(purposes),r.purpose,v=>{r.purpose=v;save()});field(b,'日本語テンプレート',r.ja,v=>{r.ja=v;save()},true);field(b,'英語テンプレート',r.en,v=>{r.en=v;save()},true);b.append(btn('削除',()=>{state.templates.splice(i,1);save();render()}));p.append(b)});p.append(btn('＋ テンプレート追加',()=>{state.templates.push({id:uid(),name:'新規テンプレート',purpose:'イラスト生成',ja:'{{name}} の設定に従って制作してください。\n{{settings}}\n{{request}}',en:'Create according to the character profile of {{name}}.\n{{settings}}\n{{request}}'});save();render()}))}
+function searchEditor(p){let q=el('input');q.placeholder='名前・設定・セリフ・フォルダを横断検索';let res=el('div');p.append(q,res);q.oninput=()=>{res.replaceChildren();let term=q.value.trim().toLowerCase();if(!term)return;for(let c of state.characters){for(let [k,l] of sections){let v=c[k];if(v==null)continue;let text=JSON.stringify(v,(key,value)=>['src','image','snapshot','status','tags','meta'].includes(key)?undefined:value);if((text+(k==='identity'?(state.folders.find(f=>f.id===c.folderId)?.name||''):'')).toLowerCase().includes(term))res.append(btn(c.identity.name+' / '+l,()=>{state.selected=c.id;tab=k;save();render()}))}}for(let w of state.worlds)if(JSON.stringify(w).toLowerCase().includes(term))res.append(btn('共有世界観：'+w.name,()=>{tab='shared';render()}));if(!res.childNodes.length)res.append(el('p','一致なし'))}}
+function issues(){let out=[],ids=new Set(state.characters.map(c=>c.id)),worldIds=new Set(state.worlds.map(w=>w.id));for(let c of state.characters){let n=c.identity.name;if(state.characters.filter(x=>x.id===c.id).length>1)out.push(n+'：ID重複');if(!n.trim())out.push('名前未設定');if(c.worldId&&!worldIds.has(c.worldId))out.push(n+'：共有世界観の参照切れ');for(let r of c.connections){if(r.targetId&&!ids.has(r.targetId))out.push(n+'：関係参照切れ '+r.target);else if(!r.targetId&&r.target&&!state.characters.some(x=>x.identity.name===r.target))out.push(n+'：未登録の相手（外部人物なら正常） '+r.target)}for(let [s,label] of [[c.image,'代表画像'],...c.gallery.map(g=>[g.src,g.title])])if(s&&!validImage(s))out.push(n+'：画像参照切れ '+label);for(let r of c.palette)if(r.color&&!/^#[0-9a-f]{6}$/i.test(r.color))out.push(n+'：カラーコード不正 '+r.color)}return [...new Set(out)]}
+function integrity(p){p.append(el('h3','整合性チェック'),el('small','構造・参照・カラーコードを検査します。物語や意味の矛盾は自動判定しません。'));let a=issues();p.append(el('p',a.length?a.length+'件の確認事項':'参照・構造チェック：問題なし'));for(let x of a)p.append(el('p',x,'entry'))}
+function filtered(c,keys,allowed){let o={};for(let k of keys){let v=c[k];if(Array.isArray(v))o[k]=v.map(({src,status,tags,...r})=>r);else if(v&&typeof v==='object')o[k]=v}let w=state.worlds.find(w=>w.id===c.worldId);if(w&&(keys.includes('worldbuilding')||keys.includes('shared')))o.sharedWorld=w;return o}
+function promptStudio(p,c){p.append(el('h3','AI Prompt Studio'),el('small','英語モードは指示文を英語にし、登録済みの日本語設定は原文保持してAIに翻訳を指示します。'));let purpose='キャラクター会話',lang='日本語',allowed=['公式'],keys=[...purposes[purpose]],template='',request='';let controls=el('div',undefined,'grid'),opts=el('div'),out=el('textarea');out.id='preview';out.readOnly=true;function update(){let en=lang==='英語',d=clean(filtered(c,keys,allowed))||{},body=yaml(d),t=state.templates.find(x=>x.id===template),pattern=(en?t?.en:t?.ja)|| (en?'Create a '+purposeEN[purpose]+' output for {{name}}. Follow the supplied registered settings. Translate descriptive settings as needed, but preserve names, quoted speech and explicit language requirements. Do not invent missing facts.\n\n{{settings}}\n\nTask: {{request}}':'{{name}} の'+purpose+'を作成してください。登録設定と禁止事項を守り、未設定の事実を捏造しないでください。\n\n{{settings}}\n\n追加指示：{{request}}');out.value=pattern.replace(/\{\{(name|settings|request)\}\}/g,(_,k)=>({name:c.identity.name,settings:body,request}[k]));if(!pattern.includes('{{settings}}'))out.value+='\n'+body}function options(){opts.replaceChildren();for(let [k,l] of sections.filter(([k])=>fields[k]||tables[k]||['traits','gallery'].includes(k))){let lab=el('label',undefined,'check'),ch=el('input');ch.type='checkbox';ch.checked=keys.includes(k);ch.onchange=()=>{keys=ch.checked?[...keys,k]:keys.filter(x=>x!==k);update()};lab.append(ch,document.createTextNode(l));opts.append(lab)}update()}choice(controls,'生成目的',Object.keys(purposes),purpose,v=>{purpose=v;keys=[...purposes[v]];options()});choice(controls,'出力言語',['日本語','英語'],lang,v=>{lang=v;update()});choice(controls,'テンプレート',[['','標準'],...state.templates.map(t=>[t.id,t.name])],template,v=>{template=v;update()});field(controls,'追加指示',request,v=>{request=v;update()},true);p.append(controls,el('h3','出力項目'),opts,btn('コピー',()=>copyText(out)),btn('Markdown保存',()=>download('character_prompt.md',out.value)),out);options()}
+function copyText(out){navigator.clipboard?.writeText(out.value).catch(()=>{out.select();document.execCommand('copy')});if(!navigator.clipboard){out.select();document.execCommand('copy')}}
+const oldOutput=output;output=function(p,c){promptStudio(p,c);let d=el('details'),s=el('summary','従来のMarkdown・YAML・JSON出力');d.append(s);let inner=el('div');oldOutput(inner,c);d.append(inner);p.append(d)};
+function printable(c){let root=el('article',undefined,'bible-doc');root.append(el('h1',c.identity.name),el('p','Character Bible / '+c.identity.version));if(validImage(c.image)){let im=el('img',undefined,'bible-image');im.src=imageSource(c.image,true);root.append(im)}let d=filtered(c,sections.map(x=>x[0]),['公式']);for(let [k,l] of sections){let v=clean(d[k]);if(!v)continue;root.append(el('h2',l));let pre=el('div',undefined,'bible-text');if(Array.isArray(v)){for(let r of v){let b=el('p');b.textContent=Object.entries(r).filter(([k])=>!['status','tags'].includes(k)).map(([f,x])=>(tables[k]?.cols.find(a=>a[0]===f)?.[1]||f)+'：'+x).join('\n');pre.append(b)}}else for(let [f,x] of Object.entries(v))pre.append(el('p',(fields[k]?.find(a=>a[0]===f)?.[1]||f)+'：'+x));root.append(pre)}if(d.sharedWorld)root.append(el('h2','共有世界観'),el('p',yaml(d.sharedWorld),'bible-text'));let g=el('div',undefined,'grid');for(let r of c.gallery){let x=el('figure'),im=el('img',undefined,'bible-image');im.src=imageSource(r.src,true);x.append(im,el('figcaption',r.title));g.append(x)}root.append(g);return root}
+function bible(p,c){p.append(el('h3','キャラクターバイブル（全設定）'),btn('印刷 / PDF保存',()=>window.print(),'primary'),btn('HTML保存',()=>{let doc=printable(c);download('character_bible.html','<!doctype html><html lang="ja"><meta charset="utf-8"><title>Character Bible</title><style>body{font:15px/1.7 sans-serif;max-width:900px;margin:40px auto;padding:20px;color:#333}img{max-width:100%;max-height:500px;object-fit:contain}p{white-space:pre-wrap}h2{border-bottom:1px solid #ddd}figure{break-inside:avoid}</style>'+doc.outerHTML+'</html>','text/html')}),printable(c))}
+dashboard=function(p,c){baseDashboard(p,c);p.prepend(el('p','共通画像 '+Object.keys(state.assets).length+'件 ｜ 撮影・活動 '+c.activities.length+'件 ｜ 整合性確認 '+issues().length+'件'));let b=el('div',undefined,'toolbar');for(let k of ['output','gallery','activities','bible','integrity'])b.append(btn(sections.find(x=>x[0]===k)[1],()=>{tab=k;render()}));p.prepend(b)};
+render=function(){ensure();let c=current();if(['shared','templates','search','integrity','bible'].includes(tab)){let real=tab;tab='dashboard';baseRender();tab=real;let p=$('content');p.replaceChildren();({shared:worldEditor,templates:templateEditor,search:searchEditor,integrity,bible}[tab])(p,c);[...$('tabs').children].forEach((b,i)=>b.classList.toggle('active',sections[i][0]===tab))}else{baseRender();let p=$('content');if(tab==='custom'){p.replaceChildren();customEditor(p,c)}else if(fields[tab]){let grid=p.querySelector('.grid');if(grid){[...grid.children].forEach((w,i)=>{let k=fields[tab][i]?.[0];if(k)void 0})}}else if(tables[tab]){let rows=[...p.children].filter(x=>x.classList.contains('entry'));rows.forEach((box,i)=>{let r=c[tab][i];if(!r)return;metabar(box,r);orderControls(box,c[tab],i);if(tab==='connections'){let s=box.querySelector('select');if(s){s.replaceChildren(new Option('登録キャラクターから選択',''),...state.characters.filter(x=>x.id!==c.id).map(x=>new Option(x.identity.name,x.id)));s.value=r.targetId||'';s.onchange=()=>{r.targetId=s.value;r.target=state.characters.find(x=>x.id===s.value)?.identity.name||r.target;save();render()};let inp=box.querySelector('.grid input');if(inp)inp.addEventListener('input',()=>{r.targetId='';save()})}}})}}let bar=el('div',undefined,'toolbar');bar.append(btn(state.favorites.includes(tab)?'★ お気に入り解除':'☆ お気に入り登録',()=>{state.favorites=state.favorites.includes(tab)?state.favorites.filter(x=>x!==tab):[...state.favorites,tab];save();render()}));if(fields[tab]||tables[tab]||tab==='traits')void 0;$('content').prepend(bar);let fav=$('quick');fav.replaceChildren(el('h3','お気に入り'));for(let k of state.favorites){let label=sections.find(x=>x[0]===k)?.[1];if(label)fav.append(btn(label,()=>{tab=k;render()}))}};
+// Preserve legacy fields, ids and metadata; reject malformed imports.
+normalize=function(raw){if(!raw||typeof raw.identity?.name!=='string')throw Error('キャラクター形式が不正です');let c=baseNormalize(raw);for(let k of Object.keys(fields))c[k]={...c[k],...raw[k]};for(let k of Object.keys(tables))if(Array.isArray(raw[k]))c[k]=raw[k].filter(x=>x&&typeof x==='object').map(x=>({...x}));for(let k of ['id','meta','tags','worldId','image','gallery','history','folderId'])if(raw[k]!==undefined)c[k]=structuredClone(raw[k]);if(typeof c.id!=='string')c.id=uid();return hydrate(c)};
+function backupData(){let copy=structuredClone(state);stripWorkspace(copy);return {schemaVersion:5,...copy}}
+function validAsset(a){return a&&typeof a.original==='string'&&typeof a.thumb==='string'&&/^data:image\/(jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(a.original)&&/^data:image\/(jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(a.thumb)}
+async function importData(raw,replace=false){let items=Array.isArray(raw.characters)?raw.characters:[raw];if(!items.length)throw Error('設定が空です');let incoming=items.map(normalize),assets=raw.assets||{};for(let a of Object.values(assets))if(!validAsset(a))throw Error('画像形式が不正です');let old=structuredClone(state);try{if(replace){state={characters:incoming,selected:raw.selected,theme:raw.theme,assets:{...assets},worlds:structuredClone(raw.worlds||[]),templates:structuredClone(raw.templates||[]),favorites:structuredClone(raw.favorites||[]),folders:structuredClone(raw.folders||[]),panePrefs:structuredClone(raw.panePrefs||{})}}else{let folderMap=new Map();for(let f of raw.folders||[]){if(!f||typeof f.name!=='string'||typeof f.id!=='string')continue;let existing=state.folders.find(x=>x.id===f.id);let id=existing&&existing.name!==f.name?uid():f.id;if(!state.folders.some(x=>x.id===id))state.folders.push({...f,id});folderMap.set(f.id,id)}for(let c of incoming)c.folderId=folderMap.get(c.folderId)||'';let remap=new Map();for(let c of incoming){let oldId=c.id;if(state.characters.some(x=>x.id===c.id)||incoming.some(x=>x!==c&&x.id===c.id))c.id=uid();remap.set(oldId,c.id)}for(let c of incoming)for(let r of c.connections)if(remap.has(r.targetId))r.targetId=remap.get(r.targetId);for(let [id,a] of Object.entries(assets)){if(state.assets[id]&&state.assets[id].original!==a.original)throw Error('画像IDの衝突');state.assets[id]=a}for(let k of ['worlds','templates'])for(let item of raw[k]||[])if(!state[k].some(x=>x.id===item.id))state[k].push(item);state.characters.push(...incoming);state.selected=incoming[0].id;if(themeNames.includes(raw.theme))state.theme=raw.theme}ensure();for(let c of incoming)await migrateImages(c);if(!state.characters.some(c=>c.id===state.selected))state.selected=incoming[0].id;applyTheme();tab='dashboard';render();save();await pending}catch(e){state=old;render();throw e}}
+// ZIP STORE (no external library), CRC32 and central directory.
+const enc=new TextEncoder(),dec=new TextDecoder();function crc32(a){let c=0xffffffff;for(let x of a){c^=x;for(let j=0;j<8;j++)c=(c>>>1)^((c&1)?0xedb88320:0)}return (c^0xffffffff)>>>0}
+function zipMake(entries){let parts=[],central=[],offset=0;for(let [name,bytes] of entries){let n=enc.encode(name),crc=crc32(bytes),h=new Uint8Array(30+n.length),v=new DataView(h.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x800,true);v.setUint32(14,crc,true);v.setUint32(18,bytes.length,true);v.setUint32(22,bytes.length,true);v.setUint16(26,n.length,true);h.set(n,30);let z=new Uint8Array(46+n.length),q=new DataView(z.buffer);q.setUint32(0,0x02014b50,true);q.setUint16(4,20,true);q.setUint16(6,20,true);q.setUint16(8,0x800,true);q.setUint32(16,crc,true);q.setUint32(20,bytes.length,true);q.setUint32(24,bytes.length,true);q.setUint16(28,n.length,true);q.setUint32(42,offset,true);z.set(n,46);central.push(z);parts.push(h,bytes);offset+=h.length+bytes.length}let end=new Uint8Array(22),v=new DataView(end.buffer);v.setUint32(0,0x06054b50,true);v.setUint16(8,entries.length,true);v.setUint16(10,entries.length,true);v.setUint32(12,central.reduce((n,x)=>n+x.length,0),true);v.setUint32(16,offset,true);return new Blob([...parts,...central,end],{type:'application/zip'})}
+function zipRead(buf){let a=new Uint8Array(buf),v=new DataView(buf),i=0,o=new Map();while(i+30<=a.length&&v.getUint32(i,true)===0x04034b50){let flags=v.getUint16(i+6,true),method=v.getUint16(i+8,true),crc=v.getUint32(i+14,true),size=v.getUint32(i+18,true),n=v.getUint16(i+26,true),extra=v.getUint16(i+28,true),start=i+30+n+extra;if(method||flags&9||start+size>a.length)throw Error('このZIP形式には対応していません');let name=dec.decode(a.slice(i+30,i+30+n)),bytes=a.slice(start,start+size);if(crc32(bytes)!==crc)throw Error('ZIP CRC不一致');o.set(name,bytes);i=start+size}if(!o.has('workspace.json'))throw Error('workspace.jsonがありません');return o}
+function zipBackup(){let raw=structuredClone(backupData()),entries=[];for(let [id,a] of Object.entries(raw.assets)){for(let k of ['original','thumb']){let [head,b64]=a[k].split(',');let path='images/'+id+'-'+k+'.'+head.split('/')[1].split(';')[0];entries.push([path,Uint8Array.from(atob(b64),x=>x.charCodeAt(0))]);a[k]={path,mime:head.slice(5).split(';')[0]}}}entries.unshift(['workspace.json',enc.encode(JSON.stringify(raw,null,2))]);return zipMake(entries)}
+function zipRestore(buf){let entries=zipRead(buf),raw=JSON.parse(dec.decode(entries.get('workspace.json')));for(let a of Object.values(raw.assets||{}))for(let k of ['original','thumb']){let {path,mime}=a[k],bytes=entries.get(path);if(!bytes)throw Error('画像ファイルがありません：'+path);let s='';for(let i=0;i<bytes.length;i+=32768)s+=String.fromCharCode(...bytes.subarray(i,i+32768));a[k]='data:'+mime+';base64,'+btoa(s)}return raw}
+function downloadBlob(name,blob){let a=el('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+$('backup').onclick=()=>download('character_atelier_v14.json',JSON.stringify(backupData(),null,2),'application/json');$('backup').after(btn('ZIPバックアップ',()=>downloadBlob('character_atelier_v14.zip',zipBackup())));$('file').accept='.json,.zip,application/json,application/zip';$('file').onchange=async()=>{let f=$('file').files[0];if(!f)return;try{let raw=f.name.toLowerCase().endsWith('.zip')?zipRestore(await f.arrayBuffer()):JSON.parse(await f.text());let replace=confirm('OK：全設定を置換して復元\nキャンセル：既存設定に追加するか確認');if(!replace&&!confirm('既存設定に追加しますか？'))return;await importData(raw,replace)}catch(e){alert('復元失敗：'+e.message)}finally{$('file').value=''}};
+// Legacy standalone export embeds referenced assets for round-trip.
+const oldDownload=download;download=function(name,body,type){if(tab==='output'&&name.endsWith('.json')){try{let c=JSON.parse(body);if(c.identity){let refs=new Set();JSON.stringify(c,(k,v)=>{if(assetId(v))refs.add(assetId(v));return v});c.assets=Object.fromEntries([...refs].filter(id=>state.assets[id]).map(id=>[id,state.assets[id]]));body=JSON.stringify(c,null,2)}}catch{}}oldDownload(name,body,type)};
+// Keep old prompt output free of nonregistered settings and raw image data.
+prompt=function(c){return '# キャラクター発話設定：'+c.identity.name+'\n設定を守り、未設定の事実を捏造しないでください。\n'+yaml(clean(filtered(c,sections.map(x=>x[0]),['公式']))||{})};
+const quick=el('div',undefined,'panel stack');quick.id='quick';$('categoryPane').append(quick);
+
+// v1.4 workspace organization. Folder IDs are independent of character history.
+function stripCharacter(c){delete c.meta;delete c.tags;delete c.status;for(let k of [...Object.keys(tables),'traits','gallery'])for(let r of (Array.isArray(c[k])?c[k]:[])){delete r.status;delete r.tags}for(let h of c.history||[])if(h.snapshot)stripCharacter(h.snapshot)}
+function stripWorkspace(w){for(let c of w.characters||[])stripCharacter(c);for(let x of w.worlds||[]){delete x.status;delete x.tags;for(let r of x.places||[]){delete r.status;delete r.tags}}}
+const ensure13=ensure;ensure=function(){ensure13();state.folders=Array.isArray(state.folders)?state.folders.filter(f=>f&&typeof f.id==='string'&&typeof f.name==='string'):[];state.panePrefs??={};stripWorkspace(state);for(let c of state.characters){if(!state.folders.some(f=>f.id===c.folderId))c.folderId=''}};
+function applyPanes(){for(let [key,cl,id] of [['characters','hide-characters','toggleCharacters'],['categories','hide-categories','toggleCategories']]){let closed=!!state.panePrefs?.[key];$('layout').classList.toggle(cl,closed);$(id).setAttribute('aria-expanded',String(!closed));$(id).classList.toggle('active-toggle',!closed);$(id).textContent=(closed?'表示：':'非表示：')+(key==='characters'?'キャラクター':'カテゴリ')}}
+function togglePane(key){state.panePrefs[key]=!state.panePrefs[key];applyPanes();save()}
+$('toggleCharacters').onclick=$('closeCharacters').onclick=()=>togglePane('characters');$('toggleCategories').onclick=$('closeCategories').onclick=()=>togglePane('categories');
+function moveCharacter(id,folderId){let c=state.characters.find(x=>x.id===id);if(!c)return;c.folderId=folderId;let f=state.folders.find(x=>x.id===folderId);if(f)f.collapsed=false;save();render()}
+function folderName(initial=''){let name=window.prompt('フォルダ名',initial);return name===null?null:name.trim()||null}
+renderList=function(){let p=$('characters'),tools=$('folderTools');p.replaceChildren();tools.replaceChildren();tools.append(btn('＋ フォルダ作成',()=>{let name=folderName();if(!name)return;state.folders.push({id:uid(),name,collapsed:false});save();render()}));let sel=el('select');sel.setAttribute('aria-label','現在のキャラクターの所属フォルダ');sel.append(new Option('未分類',''),...state.folders.map(f=>new Option(f.name,f.id)));sel.value=current().folderId||'';sel.onchange=()=>moveCharacter(current().id,sel.value);tools.append(el('small','選択中のキャラクターの移動先'),sel);function charButton(c){let b=el('button',c.identity.name||'名称未設定','char'+(c.id===current().id?' active':''));if(validImage(c.image))b.prepend(avatar(c));b.onclick=()=>{state.selected=c.id;save();render()};b.draggable=true;b.ondragstart=e=>{e.dataTransfer.setData('application/x-character-id',c.id);e.dataTransfer.effectAllowed='move'};return b}function group(f){let box=el('div',undefined,'folder-group'),head=el('div',undefined,'folder-head'),children=el('div',undefined,'folder-children'),id=f?.id||'',members=state.characters.filter(c=>(c.folderId||'')===id);let title=btn((f?(f.collapsed?'▸ ':'▾ '):'▾ ')+(f?.name||'未分類')+' ('+members.length+')',()=>{if(f){f.collapsed=!f.collapsed;save();render()}} ,'folder-title');head.append(title);if(f){head.append(btn('改名',()=>{let name=folderName(f.name);if(name){f.name=name;save();render()}}),btn('削除',()=>{if(!confirm('フォルダを削除しますか？ キャラクターは未分類に移動します。'))return;for(let c of state.characters)if(c.folderId===id)c.folderId='';state.folders=state.folders.filter(x=>x.id!==id);save();render()}))}box.append(head);if(!f?.collapsed){for(let c of members)children.append(charButton(c));if(!members.length)children.append(el('small','キャラクターなし'));box.append(children)}box.ondragover=e=>{if(e.dataTransfer.types.includes('application/x-character-id')){e.preventDefault();box.classList.add('dragover')}};box.ondragleave=()=>box.classList.remove('dragover');box.ondrop=e=>{e.preventDefault();box.classList.remove('dragover');let cid=e.dataTransfer.getData('application/x-character-id');if(cid)moveCharacter(cid,id)};p.append(box)}group(null);for(let f of state.folders)group(f)};
+const oldAdd=add;add=function(c){if(!c.folderId)c.folderId=current()?.folderId||'';let f=state.folders.find(x=>x.id===c.folderId);if(f)f.collapsed=false;oldAdd(c)};
+const categoryGroups=[['概要',['dashboard']],['基本・人格',['identity','personality','traits','lifestyle','behavior']],['ビジュアル',['visual','palette','gallery']],['口調・言葉',['speech','vocabulary','emotions','relations','media','examples']],['世界観・物語',['connections','worldbuilding','shared','episodes']],['ブランド・活動',['brand','activities','constraints']],['管理・出力',['custom','history','search','integrity','templates','bible','output']]];
+const render13=render;render=function(){render13();let n=$('tabs'),buttons=new Map(sections.map(([k],i)=>[k,n.children[i]]));n.replaceChildren();let used=new Set();for(let [label,keys] of categoryGroups){let found=keys.filter(k=>buttons.has(k));if(!found.length)continue;n.append(el('div',label,'category-label'));for(let k of found){n.append(buttons.get(k));used.add(k)}}for(let [k,b] of buttons)if(!used.has(k))n.append(b);applyPanes()};
+
+async function start13(){await baseInit();ensure();for(let c of state.characters)await migrateImages(c);render();save();await pending}start13();
+
+</script><script>
+// =====================================================================
+// v1.5 Multi Device Edition
+//  ・PWA（オフライン起動・ホーム画面追加）  ・iPad縦横レイアウト／ドロワー
+//  ・タッチ操作  ・写真ライブラリ（HEIC）対応  ・共有シートで保存
+//  ・オフライン準備状況の表示とローカル保存テスト
+//  ※ 保存形式（IndexedDB・JSON・ZIP）は v1.4 と同じです。
+// =====================================================================
+(() => {
+  const APP_VERSION = '1.5.0', CACHE = 'character-atelier-' + APP_VERSION;
+  const env = {
+    standalone: matchMedia('(display-mode: standalone)').matches || navigator.standalone === true,
+    ios: /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
+    file: location.protocol === 'file:',
+    swCapable: 'serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname))
+  };
+  const info = {swState: env.swCapable ? 'checking' : 'unsupported', cached: false, persisted: null, updated: false, installEvent: null};
+
+  // ---------- 保存：入力のたびに全体を書き込まず、少しまとめて保存（iPadでの入力を軽く） ----------
+  const save14 = save;
+  let saveTimer = null;
+  const flush = () => { if (saveTimer){ clearTimeout(saveTimer); saveTimer = null; save14() } };
+  save = function(){
+    if (!ready) return;
+    $('status').textContent = '保存中…';
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => { saveTimer = null; save14() }, 300);
+  };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flush() });
+  addEventListener('pagehide', flush);
+  addEventListener('beforeunload', flush);
+
+  // ---------- テーマ色をブラウザ／ホーム画面アプリのバーにも反映 ----------
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  const applyTheme14 = applyTheme;
+  applyTheme = function(){
+    applyTheme14();
+    if (metaTheme) metaTheme.content = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim() || '#fffafd';
+  };
+
+  // ---------- iPad縦向き・狭い画面：キャラクター欄はドロワー（重ねて表示） ----------
+  const drawerMQ = matchMedia('(max-width:900px)');
+  let drawerOpen = false;
+  const backdrop = el('div'); backdrop.id = 'paneBackdrop'; backdrop.hidden = true; document.body.append(backdrop);
+  const applyPanes14 = applyPanes;
+  applyPanes = function(){
+    applyPanes14();
+    if (!drawerMQ.matches){ backdrop.hidden = true; return }
+    $('layout').classList.toggle('hide-characters', !drawerOpen);
+    $('toggleCharacters').setAttribute('aria-expanded', String(drawerOpen));
+    $('toggleCharacters').classList.toggle('active-toggle', drawerOpen);
+    $('toggleCharacters').textContent = drawerOpen ? '閉じる：キャラクター' : '☰ キャラクター';
+    backdrop.hidden = !drawerOpen;
+  };
+  const togglePane14 = togglePane;
+  togglePane = function(key){
+    if (key === 'characters' && drawerMQ.matches){ drawerOpen = !drawerOpen; applyPanes(); return }
+    togglePane14(key);
+  };
+  backdrop.onclick = () => { drawerOpen = false; applyPanes() };
+  // キャラクターを選んだらドロワーを閉じる（フォルダ操作では閉じない）
+  $('characters').addEventListener('click', e => { if (drawerMQ.matches && e.target.closest('.char')) drawerOpen = false }, true);
+  drawerMQ.addEventListener('change', () => { drawerOpen = false; applyPanes() });
+
+  // ---------- 写真ライブラリ：HEIC/HEIF も JPEG に変換して登録 ----------
+  async function heicToJpeg(file){
+    let url = URL.createObjectURL(file);
+    try {
+      const im = new Image(); im.src = url; await im.decode();
+      const s = Math.min(1, 4096 / Math.max(im.naturalWidth, im.naturalHeight));
+      const cv = el('canvas'); cv.width = Math.round(im.naturalWidth * s); cv.height = Math.round(im.naturalHeight * s);
+      cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+      const blob = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', 0.9));
+      if (!blob) throw Error();
+      return new File([blob], file.name.replace(/\.(heic|heif)$/i, '') + '.jpg', {type: 'image/jpeg'});
+    } catch {
+      throw Error('HEIC画像を読み込めませんでした。写真アプリから「JPEGで書き出す」か、設定→カメラ→フォーマットを「互換性優先」にしてください');
+    } finally { URL.revokeObjectURL(url) }
+  }
+  const encode14 = encodeNew;
+  encodeNew = async function(file){
+    if (file && (/^image\/hei[cf]/i.test(file.type) || (!file.type && /\.hei[cf]$/i.test(file.name)))) file = await heicToJpeg(file);
+    return encode14(file);
+  };
+  encodeImage = encodeNew;
+
+  // ---------- iPadのホーム画面アプリ：ファイル保存は共有シート（「ファイルに保存」）で ----------
+  if (env.ios && env.standalone && navigator.canShare){
+    const blobs = new Map(), create = URL.createObjectURL.bind(URL), revoke = URL.revokeObjectURL.bind(URL);
+    URL.createObjectURL = o => { const u = create(o); if (o instanceof Blob) blobs.set(u, o); return u };
+    URL.revokeObjectURL = u => { setTimeout(() => blobs.delete(u), 60000); revoke(u) };
+    const click = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function(){
+      const blob = this.download && blobs.get(this.href);
+      if (blob){
+        const f = new File([blob], this.download, {type: blob.type.split(';')[0] || 'application/octet-stream'});
+        if (navigator.canShare({files: [f]})){ navigator.share({files: [f]}).catch(() => {}); return }
+      }
+      return click.call(this);
+    };
+  }
+
+  // ---------- Service Worker（オフライン起動） ----------
+  async function checkCache(){
+    try { info.cached = (await caches.keys()).includes(CACHE) && !!(await (await caches.open(CACHE)).match('./index.html')) } catch { info.cached = false }
+  }
+  async function setupSW(){
+    if (!env.swCapable){ renderBadge(); return }
+    try {
+      const reg = await navigator.serviceWorker.register('./sw.js');
+      const track = w => { if (!w) return; info.swState = w.state; w.addEventListener('statechange', async () => { info.swState = w.state; await checkCache(); renderBadge(); refreshDialog() }) };
+      track(reg.installing || reg.waiting || reg.active);
+      reg.addEventListener('updatefound', () => track(reg.installing));
+      let hadController = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController){ info.updated = true; renderBadge() } hadController = true });
+      await navigator.serviceWorker.ready;
+      info.swState = 'activated';
+    } catch (e){ info.swState = 'error'; info.swError = e.message }
+    await checkCache(); renderBadge(); refreshDialog();
+  }
+
+  // ---------- 端末に残す（ストレージの永続化） ----------
+  async function checkPersist(){ try { info.persisted = navigator.storage?.persisted ? await navigator.storage.persisted() : null } catch { info.persisted = null } }
+  async function requestPersist(){ try { if (navigator.storage?.persist) info.persisted = await navigator.storage.persist() } catch {} renderBadge(); refreshDialog() }
+
+  // ---------- 状況バッジ ----------
+  const badge = el('button', '', 'net-badge'); badge.type = 'button'; badge.title = 'オフライン利用の準備状況';
+  $('status').before(badge);
+  badge.onclick = () => openDialog();
+  function level(){
+    if (info.updated) return ['info', '🔄 新しい版を取り込みました（再読み込みで反映）'];
+    if (!navigator.onLine) return ['off', '✈ オフラインで使用中'];
+    if (env.file) return ['info', '💻 ローカルファイルで起動中'];
+    if (!env.swCapable) return ['warn', '⚠ オフライン起動は未対応'];
+    if (info.swState === 'error') return ['warn', '⚠ オフライン準備に失敗'];
+    if (info.swState === 'activated' && info.cached) return ['ok', '✓ オフライン準備OK'];
+    return ['warn', '⏳ オフライン準備中…'];
+  }
+  function renderBadge(){ const [cls, text] = level(); badge.className = 'net-badge ' + cls + (info.updated ? ' update-chip' : ''); badge.textContent = text }
+  addEventListener('online', () => { renderBadge(); refreshDialog() });
+  addEventListener('offline', () => { renderBadge(); refreshDialog() });
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); info.installEvent = e; refreshDialog() });
+
+  // ---------- 準備状況ダイアログ ----------
+  let dlg = null, selfTest = null;
+  const fmtBytes = n => n >= 1073741824 ? (n / 1073741824).toFixed(1) + ' GB' : n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.ceil(n / 1024) + ' KB';
+  function row(label, value, ok){ const r = el('div', undefined, 'row' + (ok === true ? ' good' : ok === false ? ' bad' : '')); r.append(el('b', label), el('span', value)); return r }
+  async function runSelfTest(){
+    const t0 = performance.now(), key = '__selftest__', value = {at: Date.now(), probe: uid()};
+    try {
+      if (!db) throw Error('IndexedDB を使えないため localStorage に保存しています');
+      await new Promise((ok, no) => { const t = db.transaction('workspace', 'readwrite'); t.objectStore('workspace').put(value, key); t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error) });
+      const back = await new Promise((ok, no) => { const r = db.transaction('workspace').objectStore('workspace').get(key); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error) });
+      await new Promise(ok => { const t = db.transaction('workspace', 'readwrite'); t.objectStore('workspace').delete(key); t.oncomplete = t.onerror = ok });
+      const stored = await dbRead();
+      if (!back || back.probe !== value.probe) throw Error('書き込んだ内容を読み戻せませんでした');
+      selfTest = {ok: true, text: `書き込み・読み戻しOK（${Math.round(performance.now() - t0)}ms）｜ 保存済みキャラクター ${stored?.characters?.length ?? 0}件`};
+    } catch (e){ selfTest = {ok: false, text: '失敗：' + (e?.message || e)} }
+    refreshDialog();
+  }
+  async function buildDialog(){
+    await checkPersist();
+    let est = null; try { est = await navigator.storage?.estimate?.() } catch {}
+    const d = dlg; d.replaceChildren();
+    d.append(el('h2', '✈ オフライン利用の準備状況'), el('small', `Character Atelier v${APP_VERSION} ｜ 機内モードでも起動・編集・保存できるかを確認します`));
+    const rows = el('div', undefined, 'rows');
+    rows.append(
+      row('起動方法', env.standalone ? 'ホーム画面アプリとして起動中' : env.file ? 'ローカルファイル（file://）として起動中' : 'ブラウザのタブで起動中', env.standalone ? true : undefined),
+      row('通信', navigator.onLine ? 'オンライン' : 'オフライン（機内モードなど）'),
+      row('オフライン起動', env.file ? 'このPCではファイルを開けば通信なしで使えます。iPadのホーム画面アプリにするには HTTPS で公開してください'
+        : !env.swCapable ? 'この開き方では使えません（HTTPS で開いてください）'
+        : info.swState === 'error' ? '準備に失敗しました：' + (info.swError || '')
+        : info.swState === 'activated' && info.cached ? `準備OK（v${APP_VERSION} をこの端末に保存済み）` : '準備中…（オンラインのまま少し待ってください）',
+        env.file ? undefined : info.swState === 'activated' && info.cached),
+      row('データ保存先', db ? 'IndexedDB（この端末のブラウザ内）' : '代替保存（localStorage）：容量が小さいためバックアップ推奨', !!db),
+      row('消えにくい保存', info.persisted === true ? '許可済み（容量不足でも自動削除されにくい）' : info.persisted === false ? (env.standalone && env.ios ? 'ホーム画面アプリは通常、自動削除の対象外です' : '未許可（下のボタンで申請できます）') : 'この環境では確認できません', info.persisted === true || (env.standalone && env.ios) ? true : undefined),
+      row('使用量', est?.usage != null ? `${fmtBytes(est.usage)}${est.quota ? ' ／ 上限の目安 ' + fmtBytes(est.quota) : ''}` : '確認できません'),
+      row('保存テスト', selfTest ? selfTest.text : '未実行（下のボタンで確認できます）', selfTest ? selfTest.ok : undefined)
+    );
+    d.append(rows);
+    const actions = el('div', undefined, 'actions');
+    actions.append(btn('ローカル保存をテスト', runSelfTest, 'primary'));
+    if (info.persisted === false && navigator.storage?.persist) actions.append(btn('消えにくい保存を申請', requestPersist));
+    if (info.installEvent) actions.append(btn('アプリとしてインストール', async () => { info.installEvent.prompt(); await info.installEvent.userChoice.catch(() => {}); info.installEvent = null; refreshDialog() }));
+    actions.append(btn('今すぐバックアップ（ZIP）', () => downloadBlob('character_atelier_v14.zip', zipBackup())));
+    d.append(actions);
+
+    if (env.ios && !env.standalone){
+      d.append(el('h3', '📱 iPadのホーム画面に追加する'));
+      const ol = el('ol');
+      ['Safari でこのページを開く（オンラインで）', '右上の共有ボタン（□↑）をタップ', '「ホーム画面に追加」→「追加」', 'ホーム画面の Atelier アイコンから起動する'].forEach(t => ol.append(el('li', t)));
+      d.append(ol, el('p', 'Safari のタブとホーム画面アプリでは保存場所が別々です。Safari で作った設定は「全設定バックアップ」→ アプリ側で「読み込み」で移してください。', 'note'));
+    }
+    d.append(el('h3', '🛫 機内で使う前のチェック'));
+    const ol2 = el('ol');
+    ['オンラインのうちに、ホーム画面のアプリを一度起動する', 'このバッジが「✓ オフライン準備OK」になっているか確認', '機内モードにしてアプリを閉じ、もう一度起動できるか試す', '出発前に「今すぐバックアップ」でZIPを保存しておく'].forEach(t => ol2.append(el('li', t)));
+    d.append(ol2, el('p', '設定・画像はこの端末の中だけに保存され、外部には送信されません。再接続時のクラウド同期は v1.6 で対応予定です。', 'note'));
+    const close = el('div', undefined, 'close-row'); close.append(btn('閉じる', () => d.close())); d.append(close);
+  }
+  function openDialog(){
+    if (info.updated){ location.reload(); return }
+    if (!dlg){ dlg = el('dialog', undefined, 'device-dialog'); document.body.append(dlg); dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close() }) }
+    buildDialog().then(() => { if (!dlg.open) dlg.showModal() });
+  }
+  function refreshDialog(){ if (dlg?.open) buildDialog() }
+
+  // ---------- 起動 ----------
+  renderBadge();
+  setupSW();
+  if (env.standalone) requestPersist(); else checkPersist();
+  const waitReady = setInterval(() => { if (ready){ clearInterval(waitReady); applyTheme(); applyPanes() } }, 100);
+})();
+</script></body></html>
